@@ -1,0 +1,379 @@
+@{
+    ViewData["Title"] = "Quản lý Từ vựng";
+    Layout = "_Layout";
+}
+
+@section Styles {
+<style>
+.admin-page { background: #f0f4f8; min-height: calc(100vh - 64px); }
+.f-sel { background: #fff; border: 1.5px solid #e5e7eb; color: #111827; border-radius: 10px; padding: 9px 14px; font-size: 0.875rem; outline: none; }
+.f-sel:focus { border-color: #82DAE6; }
+.f-sel:disabled { opacity: 0.5; }
+.f-inp { width: 100%; background: #f9fafb; border: 1.5px solid #e5e7eb; border-radius: 10px; padding: 9px 13px; color: #111827; font-size: 0.875rem; outline: none; transition: border-color 0.2s; }
+.f-inp:focus { border-color: #82DAE6; background: #fff; box-shadow: 0 0 0 3px rgba(130,218,230,0.12); }
+.f-label { font-size: 0.75rem; font-weight: 600; color: #6b7280; margin-bottom: 5px; display: block; }
+/* Import button */
+.btn-import {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1.5px solid #bae6fd; background: #f0f9ff; color: #0369a1;
+    border-radius: 10px; padding: 9px 14px; font-size: 0.875rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+}
+.btn-import:hover { background: #e0f2fe; border-color: #38bdf8; }
+.btn-import:disabled { opacity: 0.5; cursor: not-allowed; }
+/* Import panel */
+#import-panel {
+    background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 14px;
+    padding: 16px 20px; margin-bottom: 16px;
+}
+</style>
+}
+
+<div class="admin-page px-4 sm:px-6 lg:px-8 py-10">
+<div class="max-w-7xl mx-auto">
+    <div class="flex items-center gap-4 mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Quản lý Từ vựng 📚</h1>
+            <p class="text-gray-500 mt-1 text-sm">Thêm, sửa, xóa từ vựng theo bài học</p>
+        </div>
+    </div>
+
+    <!-- Hierarchy Selectors -->
+    <div class="flex flex-wrap gap-3 mb-4 items-end">
+        <div>
+            <label class="f-label">Khóa học</label>
+            <select id="course-select" onchange="onCourseChange(this.value)" class="f-sel">
+                <option value="">-- Chọn khóa học --</option>
+            </select>
+        </div>
+        <div>
+            <label class="f-label">Bài học</label>
+            <select id="lesson-select" onchange="onLessonChange(this.value)" disabled class="f-sel">
+                <option value="">-- Chọn bài học --</option>
+            </select>
+        </div>
+        <div>
+            <label class="f-label">Phần bài học</label>
+            <select id="part-select" onchange="loadVocabs(this.value)" disabled class="f-sel">
+                <option value="">-- Chọn phần --</option>
+            </select>
+        </div>
+        <div class="ml-auto flex gap-2">
+            <button onclick="toggleImportPanel()" id="btn-import-toggle" disabled class="btn-import">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                </svg>
+                Import Excel
+            </button>
+            <button onclick="showAddModal()" id="btn-add" disabled
+                    class="text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-all disabled:opacity-50"
+                    style="background:linear-gradient(135deg,#82DAE6,#0ea5e9)">
+                + Thêm Từ vựng
+            </button>
+        </div>
+    </div>
+
+    <!-- Import Panel (hidden by default) -->
+    <div id="import-panel" class="hidden">
+        <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600 text-lg flex-shrink-0">📥</div>
+            <div>
+                <div class="font-bold text-sm text-cyan-900">Import từ vựng hàng loạt bằng file Excel</div>
+                <div class="text-xs text-cyan-700 mt-0.5">Cột A: Kana&nbsp;|&nbsp;B: Kanji&nbsp;|&nbsp;C: Romaji&nbsp;|&nbsp;D: Nghĩa&nbsp;|&nbsp;E: Loại từ &nbsp;—&nbsp; Dòng 1 là tiêu đề (bỏ qua)</div>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <input type="file" id="import-file" accept=".xlsx" class="f-inp" style="width:auto;flex:1" />
+            <button onclick="doImport()" class="btn-import" style="white-space:nowrap">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                Nhập dữ liệu
+            </button>
+            <a id="template-link-vocab" href="#" onclick="downloadVocabTemplate(event)" class="text-xs font-semibold text-cyan-700 underline whitespace-nowrap">Tải file mẫu</a>
+        </div>
+        <div id="import-result" class="mt-3 hidden"></div>
+    </div>
+
+    <!-- Vocab Table -->
+    <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+        <div id="vocab-table-body">
+            <div class="text-center py-16 text-gray-400">Chọn phần bài học để xem từ vựng</div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- Add/Edit Vocab Modal -->
+<div id="vocab-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white border border-gray-200 rounded-2xl p-6 w-full max-w-lg shadow-2xl">
+        <div class="flex items-center justify-between mb-5">
+            <h3 class="text-lg font-bold text-gray-900" id="modal-title">Thêm Từ vựng</h3>
+            <button onclick="hideModal()" class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="f-label">Kana (そこ) <span class="text-red-500">*</span></label>
+                    <input id="v-kana" type="text" class="f-inp"/>
+                </div>
+                <div>
+                    <label class="f-label">Kanji</label>
+                    <input id="v-kanji" type="text" class="f-inp"/>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="f-label">Romaji</label>
+                    <input id="v-romaji" type="text" class="f-inp"/>
+                </div>
+                <div>
+                    <label class="f-label">Loại từ</label>
+                    <select id="v-type" class="f-inp" style="appearance:none">
+                        <option value="">-- Chọn loại --</option>
+                        <option value="名詞">名詞 (Danh từ)</option>
+                        <option value="動詞">動詞 (Động từ)</option>
+                        <option value="形容詞">形容詞 (Tính từ)</option>
+                        <option value="副詞">副詞 (Trạng từ)</option>
+                        <option value="接続詞">接続詞 (Liên từ)</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="f-label">Nghĩa tiếng Việt <span class="text-red-500">*</span></label>
+                <input id="v-meaning" type="text" class="f-inp"/>
+            </div>
+        </div>
+        <div class="flex gap-3 mt-5">
+            <button onclick="hideModal()" class="flex-1 border border-gray-200 text-gray-500 hover:bg-gray-50 py-2.5 rounded-xl text-sm">Hủy</button>
+            <button onclick="saveVocab()"
+                    class="flex-1 text-white py-2.5 rounded-xl text-sm font-semibold"
+                    style="background:linear-gradient(135deg,#82DAE6,#0ea5e9)">Lưu</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+let currentLp = null;
+let editingVocabId = null;
+let allVocabs = [];
+
+async function loadCourses() {
+    if (!requireLecturerOrAdmin()) return;
+    const data = await apiFetch('/api/courses');
+    const courses = data?.Result || [];
+    const sel = document.getElementById('course-select');
+    courses.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.Id; opt.textContent = c.CourseName || c.CourseCode;
+        sel.appendChild(opt);
+    });
+    // Auto-select first course
+    if (courses.length > 0) {
+        sel.value = courses[0].Id;
+        await onCourseChange(courses[0].Id);
+    }
+}
+
+async function onCourseChange(courseId) {
+    const ls = document.getElementById('lesson-select');
+    const ps = document.getElementById('part-select');
+    ls.innerHTML = '<option value="">-- Chọn bài học --</option>';
+    ps.innerHTML = '<option value="">-- Chọn phần --</option>';
+    ps.disabled = true;
+    document.getElementById('btn-add').disabled = true;
+    document.getElementById('btn-import-toggle').disabled = true;
+    if (!courseId) { ls.disabled = true; return; }
+    const data = await apiFetch(`/api/lessons/course/${courseId}`);
+    const lessons = data?.Result || [];
+    lessons.forEach(l => {
+        const opt = document.createElement('option');
+        opt.value = l.Id; opt.textContent = l.LessonTitle || `Bài ${l.Id}`;
+        ls.appendChild(opt);
+    });
+    ls.disabled = false;
+    // Auto-select first lesson
+    if (lessons.length > 0) {
+        ls.value = lessons[0].Id;
+        await onLessonChange(lessons[0].Id);
+    }
+}
+
+async function onLessonChange(lessonId) {
+    const ps = document.getElementById('part-select');
+    ps.innerHTML = '<option value="">-- Chọn phần VOCAB --</option>';
+    document.getElementById('btn-add').disabled = true;
+    document.getElementById('btn-import-toggle').disabled = true;
+    if (!lessonId) { ps.disabled = true; return; }
+    const data = await apiFetch(`/api/lesson-parts/lesson/${lessonId}`);
+    const parts = (data?.Result || []).filter(p => p.Type === 'VOCABULARY');
+    parts.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.Id; opt.textContent = p.Title || `Phần ${p.Id}`;
+        ps.appendChild(opt);
+    });
+    ps.disabled = parts.length === 0;
+    // Auto-select first vocab part
+    if (parts.length > 0) {
+        ps.value = parts[0].Id;
+        loadVocabs(parts[0].Id);
+    }
+}
+
+async function loadVocabs(lpId) {
+    if (!lpId) return;
+    currentLp = lpId;
+    document.getElementById('btn-add').disabled = false;
+    document.getElementById('btn-import-toggle').disabled = false;
+    const el = document.getElementById('vocab-table-body');
+    el.innerHTML = '<div class="text-center py-8"><div class="w-6 h-6 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin mx-auto"></div></div>';
+    const data = await apiFetch(`/api/vocabularies/lesson-part/${lpId}`);
+    allVocabs = data?.Result || [];
+    renderVocabs(allVocabs);
+}
+
+function renderVocabs(vocabs) {
+    const el = document.getElementById('vocab-table-body');
+    if (!vocabs.length) { el.innerHTML = '<div class="text-center py-10 text-gray-400">Chưa có từ vựng</div>'; return; }
+    el.innerHTML = `
+        <table class="w-full" style="border-collapse:collapse;font-size:0.875rem">
+            <thead>
+                <tr style="border-bottom:1.5px solid #f1f5f9">
+                    <th class="text-left px-5 py-3 text-xs font-bold text-gray-400 uppercase">Kana</th>
+                    <th class="text-left px-5 py-3 text-xs font-bold text-gray-400 uppercase">Kanji</th>
+                    <th class="text-left px-5 py-3 text-xs font-bold text-gray-400 uppercase">Romaji</th>
+                    <th class="text-left px-5 py-3 text-xs font-bold text-gray-400 uppercase">Nghĩa</th>
+                    <th class="text-left px-5 py-3 text-xs font-bold text-gray-400 uppercase">Loại</th>
+                    <th class="text-right px-5 py-3 text-xs font-bold text-gray-400 uppercase">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${vocabs.map(v => `
+                    <tr style="border-bottom:1px solid #f8fafc" onmouseover="this.style.background='rgba(130,218,230,0.04)'" onmouseout="this.style.background=''">
+                        <td class="px-5 py-3 text-gray-900 font-bold text-lg">${v.WordKana || ''}</td>
+                        <td class="px-5 py-3 text-violet-600 font-semibold">${v.WordKanji || '-'}</td>
+                        <td class="px-5 py-3 text-gray-400 italic text-sm">${v.Romaji || '-'}</td>
+                        <td class="px-5 py-3 text-blue-600 font-medium">${v.Meaning || ''}</td>
+                        <td class="px-5 py-3"><span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full border border-gray-200">${v.WordType || '-'}</span></td>
+                        <td class="px-5 py-3">
+                            <div class="flex items-center justify-end gap-2">
+                                <button onclick="showEditModal(${JSON.stringify(v).replace(/"/g,'&quot;')})" class="inline-flex items-center gap-1.5 text-blue-600 text-xs font-semibold px-2.5 py-1.5 border border-blue-200 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                    Sửa
+                                </button>
+                                <button onclick="deleteVocab(${v.Id})" class="inline-flex items-center gap-1.5 text-red-500 text-xs font-semibold px-2.5 py-1.5 border border-red-100 bg-red-50 rounded-lg hover:bg-red-100 transition-colors">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    Xóa
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+}
+
+function toggleImportPanel() {
+    const panel = document.getElementById('import-panel');
+    panel.classList.toggle('hidden');
+    document.getElementById('import-result').classList.add('hidden');
+    document.getElementById('import-result').innerHTML = '';
+}
+
+async function doImport() {
+    const fileInput = document.getElementById('import-file');
+    if (!fileInput.files.length) { showToast('Chọn file Excel trước', 'error'); return; }
+    if (!currentLp) { showToast('Chọn phần bài học trước', 'error'); return; }
+
+    const formData = new FormData();
+    formData.append('file', fileInput.files[0]);
+    formData.append('lessonPartId', currentLp);
+
+    const token = getToken();
+    const res = await fetch('/api/vocabularies/import-excel', {
+        method: 'POST',
+        headers: token ? { 'Authorization': 'Bearer ' + token } : {},
+        body: formData
+    });
+    const data = await res.json();
+    const result = document.getElementById('import-result');
+    result.classList.remove('hidden');
+    if (data?.Code === 1000) {
+        const { Imported, Errors } = data.Result;
+        result.innerHTML = `
+            <div class="flex items-center gap-2 text-green-700 font-semibold text-sm mb-1">
+                ✅ Đã import ${Imported} từ vựng thành công!
+            </div>
+            ${Errors?.length ? `<div class="text-red-500 text-xs">${Errors.map(e => `<div>⚠ ${e}</div>`).join('')}</div>` : ''}
+        `;
+        showToast(`Import thành công ${Imported} từ vựng`, 'success');
+        loadVocabs(currentLp);
+        fileInput.value = '';
+    } else {
+        result.innerHTML = `<div class="text-red-600 text-sm font-semibold">❌ ${data?.Message || 'Lỗi import'}</div>`;
+        showToast(data?.Message || 'Lỗi import', 'error');
+    }
+}
+
+function downloadVocabTemplate(e) {
+    e.preventDefault();
+    // Create a simple CSV as template hint
+    const header = 'Kana,Kanji,Romaji,Nghĩa,Loại từ';
+    const sample = 'そこ,其処,soko,Chỗ đó,名詞\nここ,此処,koko,Chỗ này,名詞';
+    const blob = new Blob(['\uFEFF' + header + '\n' + sample], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'vocab_template.csv'; a.click();
+    URL.revokeObjectURL(url);
+}
+
+function showAddModal() {
+    editingVocabId = null;
+    ['v-kana','v-kanji','v-romaji','v-meaning'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('v-type').value = '';
+    document.getElementById('modal-title').textContent = 'Thêm Từ vựng';
+    document.getElementById('vocab-modal').classList.remove('hidden');
+}
+function showEditModal(v) {
+    editingVocabId = v.Id;
+    document.getElementById('v-kana').value = v.WordKana || '';
+    document.getElementById('v-kanji').value = v.WordKanji || '';
+    document.getElementById('v-romaji').value = v.Romaji || '';
+    document.getElementById('v-meaning').value = v.Meaning || '';
+    document.getElementById('v-type').value = v.WordType || '';
+    document.getElementById('modal-title').textContent = 'Sửa Từ vựng';
+    document.getElementById('vocab-modal').classList.remove('hidden');
+}
+function hideModal() { document.getElementById('vocab-modal').classList.add('hidden'); }
+
+async function saveVocab() {
+    const body = {
+        LessonPartId: parseInt(currentLp),
+        WordKana: document.getElementById('v-kana').value,
+        WordKanji: document.getElementById('v-kanji').value || null,
+        Romaji: document.getElementById('v-romaji').value || null,
+        Meaning: document.getElementById('v-meaning').value,
+        WordType: document.getElementById('v-type').value || null
+    };
+    if (!body.WordKana || !body.Meaning) { showToast('Vui lòng nhập Kana và Nghĩa', 'error'); return; }
+    const url = editingVocabId ? `/api/vocabularies/${editingVocabId}` : '/api/vocabularies';
+    const method = editingVocabId ? 'PUT' : 'POST';
+    const data = await apiFetch(url, { method, body: JSON.stringify(body) });
+    if (data?.Code === 1000) { showToast(editingVocabId ? 'Cập nhật thành công!' : 'Thêm thành công!'); hideModal(); loadVocabs(currentLp); }
+    else showToast(data?.Message || 'Lỗi', 'error');
+}
+
+async function deleteVocab(id) {
+    const ok = await showConfirm('Xóa từ vựng', 'Bạn có chắc muốn xóa từ vựng này?', 'danger');
+    if (!ok) return;
+    const data = await apiFetch(`/api/vocabularies/${id}`, { method: 'DELETE' });
+    if (data?.Code === 1000) { showToast('Đã xóa'); loadVocabs(currentLp); }
+    else showToast(data?.Message || 'Lỗi', 'error');
+}
+
+document.addEventListener('DOMContentLoaded', loadCourses);
+</script>
+}

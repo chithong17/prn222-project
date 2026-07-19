@@ -1,0 +1,470 @@
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+    Layout = "_Layout";
+}
+
+@section Styles {
+<style>
+.avatar-ring {
+    position: relative; display: inline-block;
+}
+.avatar-ring .avatar-img {
+    width: 112px; height: 112px; border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid rgba(130,218,230,0.5);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.avatar-ring:hover .avatar-img { border-color: #82DAE6; box-shadow: 0 0 20px rgba(130,218,230,0.4); }
+.avatar-ring .avatar-overlay {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: rgba(0,0,0,0.45);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.2s; cursor: pointer;
+    font-size: 20px;
+}
+.avatar-ring:hover .avatar-overlay { opacity: 1; }
+
+.profile-tab {
+    padding: 8px 20px; border-radius: 10px; font-size: 14px;
+    font-weight: 600; cursor: pointer; transition: all 0.2s;
+    border: 1.5px solid transparent;
+    background: transparent; color: #6b7280;
+}
+.profile-tab.active { background: rgba(130,218,230,0.12); color: #0891b2; border-color: rgba(130,218,230,0.4); }
+.profile-tab:not(.active):hover { border-color: rgba(130,218,230,0.25); color: #374151; }
+
+.p-input {
+    width: 100%; background: #f9fafb;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 12px; padding: 11px 14px;
+    color: #111827; font-size: 14px; outline: none;
+    transition: border-color 0.2s;
+}
+.p-input:focus { border-color: #82DAE6; background: #fff; box-shadow: 0 0 0 3px rgba(130,218,230,0.15); }
+.p-input:disabled { opacity: 0.4; cursor: not-allowed; }
+.p-select {
+    width: 100%; background: #f9fafb;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 12px; padding: 11px 14px;
+    color: #111827; font-size: 14px; outline: none;
+    transition: border-color 0.2s;
+}
+.p-select:focus { border-color: #82DAE6; }
+.p-label { font-size: 12px; font-weight: 600; color: #6b7280; margin-bottom: 4px; display: block; }
+
+.info-item { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #6b7280; }
+.info-item svg { width: 16px; height: 16px; flex-shrink: 0; color: #82DAE6; }
+</style>
+}
+
+<div class="max-w-5xl mx-auto px-4 py-10" id="profile-page">
+    <!-- Loading state -->
+    <div id="profile-loading" class="text-center py-20">
+        <div class="w-10 h-10 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+        <p class="text-gray-400">Đang tải hồ sơ...</p>
+    </div>
+
+    <!-- Not logged in -->
+    <div id="profile-anon" class="hidden text-center py-20">
+        <div class="text-5xl mb-4">🔒</div>
+        <h2 class="text-2xl font-bold text-gray-800 mb-3">Vui lòng đăng nhập</h2>
+        <p class="text-gray-400 mb-6">Bạn cần đăng nhập để xem hồ sơ cá nhân</p>
+        <button onclick="openModal('login')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-3 rounded-2xl font-semibold transition-all">
+            Đăng nhập ngay
+        </button>
+    </div>
+
+    <!-- Profile content -->
+    <div id="profile-content" class="hidden">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+
+            <!-- ── LEFT: Avatar card ────────────────────────────── -->
+            <div class="md:col-span-4">
+                <div class="bg-white border border-gray-200 rounded-3xl p-6 text-center sticky top-20 shadow-sm">
+
+                    <!-- Avatar with upload overlay -->
+                    <div class="flex justify-center mb-4">
+                        <div class="avatar-ring" onclick="document.getElementById('avt-input').click()">
+                            <img id="avt-img" src="" alt="Avatar" class="avatar-img" />
+                            <div class="avatar-overlay">📷</div>
+                        </div>
+                        <input type="file" id="avt-input" class="hidden" accept="image/*" onchange="handleAvatarChange(this)" />
+                    </div>
+
+                    <!-- Avatar preview actions -->
+                    <div id="avt-actions" class="hidden flex gap-2 justify-center mb-4">
+                        <button onclick="cancelAvatarChange()" class="border border-gray-600 text-gray-300 hover:text-white hover:border-gray-400 px-4 py-2 rounded-xl text-sm transition-all">
+                            Hủy
+                        </button>
+                        <button onclick="uploadAvatar()" id="btn-save-avt"
+                                class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+                            💾 Lưu ảnh
+                        </button>
+                    </div>
+
+                    <!-- Name & role -->
+                    <h2 class="text-xl font-bold text-gray-900" id="profile-fullname">—</h2>
+                    <span class="inline-block mt-2 mb-4 bg-cyan-500/15 text-cyan-400 text-xs font-semibold px-3 py-1 rounded-full border border-cyan-500/30" id="profile-role-badge">—</span>
+
+                    <!-- Info items -->
+                    <div class="space-y-3 border-t border-gray-100 pt-4 text-left">
+                        <div class="info-item">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            <span id="profile-email" class="text-gray-600 truncate text-sm">—</span>
+                        </div>
+                        <div class="info-item" id="profile-campus-row">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <span id="profile-campus" class="text-gray-600 text-sm">—</span>
+                        </div>
+                        <div class="info-item" id="profile-dob-row">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            <span id="profile-dob" class="text-gray-600 text-sm">—</span>
+                        </div>
+                        <div class="info-item" id="profile-expertise-row">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            <span id="profile-expertise" class="text-gray-600 text-sm">—</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── RIGHT: Tabs ─────────────────────────────────── -->
+            <div class="md:col-span-8">
+                <!-- Tab nav -->
+                <div class="flex gap-2 mb-6">
+                    <button class="profile-tab active" id="tab-info" onclick="switchTab('info')">👤 Thông tin cá nhân</button>
+                    <button class="profile-tab" id="tab-security" onclick="switchTab('security')">🔒 Bảo mật</button>
+                </div>
+
+                <!-- ── TAB: INFO ── -->
+                <div id="panel-info" class="bg-white border border-gray-200 rounded-3xl p-7 shadow-sm">
+                    <h3 class="text-lg font-bold text-gray-900 mb-6">Chỉnh sửa thông tin</h3>
+                    <div class="space-y-5">
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="p-label">Họ</label>
+                                <input type="text" id="edit-lastname" class="p-input" placeholder="Nguyễn" />
+                            </div>
+                            <div>
+                                <label class="p-label">Tên</label>
+                                <input type="text" id="edit-firstname" class="p-input" placeholder="Văn A" />
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="p-label">Ngày sinh</label>
+                                <input type="date" id="edit-dob" class="p-input" />
+                            </div>
+                            <!-- Campus (student) -->
+                            <div id="edit-campus-wrap">
+                                <label class="p-label">Campus</label>
+                                <select id="edit-campus" class="p-select">
+                                    <option value="">Chọn campus</option>
+                                    <option value="Quy Nhơn">Quy Nhơn</option>
+                                    <option value="Hà Nội">Hà Nội</option>
+                                    <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                                    <option value="Đà Nẵng">Đà Nẵng</option>
+                                    <option value="Cần Thơ">Cần Thơ</option>
+                                </select>
+                            </div>
+                            <!-- Expertise (lecturer) -->
+                            <div id="edit-expertise-wrap" class="hidden">
+                                <label class="p-label">Chuyên môn</label>
+                                <input type="text" id="edit-expertise" class="p-input" placeholder="JLPT N3" />
+                            </div>
+                        </div>
+
+                        <!-- Bio (lecturer) -->
+                        <div id="edit-bio-wrap" class="hidden">
+                            <label class="p-label">Giới thiệu</label>
+                            <textarea id="edit-bio" rows="3" class="p-input" style="resize:vertical" placeholder="Giới thiệu ngắn về bạn..."></textarea>
+                        </div>
+
+                        <div class="pt-2">
+                            <button onclick="saveProfile()" id="btn-save-profile"
+                             class="bg-cyan-500 hover:bg-cyan-400 text-white px-6 py-3 rounded-xl font-semibold text-sm transition-all hover:scale-[1.01] flex items-center gap-2"
+                                    style="background:linear-gradient(135deg,#82DAE6,#0ea5e9)">
+                                💾 Lưu thông tin
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── TAB: SECURITY ── -->
+                <div id="panel-security" class="hidden bg-white border border-gray-200 rounded-3xl p-7 shadow-sm">
+                    <h3 class="text-lg font-bold text-gray-900 mb-2">Đổi mật khẩu</h3>
+                    <p class="text-gray-500 text-sm mb-6">Mật khẩu mới phải có ít nhất 8 ký tự</p>
+
+                    <div id="pwd-error" class="hidden bg-red-500/10 border border-red-500/30 text-red-300 rounded-xl px-4 py-3 text-sm mb-4"></div>
+                    <div id="pwd-success" class="hidden bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 rounded-xl px-4 py-3 text-sm mb-4"></div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="p-label">Mật khẩu hiện tại</label>
+                            <input type="password" id="pwd-current" class="p-input" />
+                        </div>
+                        <div>
+                            <label class="p-label">Mật khẩu mới</label>
+                            <input type="password" id="pwd-new" class="p-input" />
+                        </div>
+                        <div>
+                            <label class="p-label">Xác nhận mật khẩu mới</label>
+                            <input type="password" id="pwd-confirm" class="p-input" />
+                        </div>
+                        <div class="pt-2">
+                            <button onclick="changePassword()" id="btn-change-pwd"
+                                    class="bg-red-600/80 hover:bg-red-600 text-white px-6 py-3 rounded-xl font-semibold text-sm transition-all hover:scale-[1.01] flex items-center gap-2">
+                                🔑 Cập nhật mật khẩu
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+let currentUser = null;
+let selectedAvatarFile = null;
+
+// ── INIT ──────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+    const user = getUser();
+    const token = getToken();
+
+    document.getElementById('profile-loading').classList.add('hidden');
+
+    if (!token || !user) {
+        document.getElementById('profile-anon').classList.remove('hidden');
+        return;
+    }
+
+    // Fetch fresh user data
+    try {
+        const data = await apiFetch('/api/users/me');
+        currentUser = data?.Result || data?.result || user;
+    } catch {
+        currentUser = user;
+    }
+
+    populateProfile(currentUser);
+    document.getElementById('profile-content').classList.remove('hidden');
+});
+
+function populateProfile(u) {
+    if (!u) return;
+
+    const fullName = [(u.FirstName || u.firstName || ''), (u.LastName || u.lastName || '')].filter(Boolean).join(' ');
+    const role = (u.Role || u.role || u.Roles?.[0] || '').toUpperCase();
+    const dob  = u.DateOfBirth || u.dateOfBirth || '';
+    const campus = u.Campus || u.campus || '';
+    const expertise = u.Expertise || u.expertise || '';
+    const bio = u.Bio || u.bio || '';
+    const email = u.Email || u.email || '';
+    const avtUrl = u.AvtUrl || u.avtUrl || '';
+
+    // Left card
+    const img = document.getElementById('avt-img');
+    if (avtUrl) { img.src = avtUrl; }
+    else { img.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName||'U')}&background=0891b2&color=fff&size=112`; }
+
+    document.getElementById('profile-fullname').textContent   = fullName || '—';
+    document.getElementById('profile-role-badge').textContent = role === 'STUDENT' ? '👨‍🎓 Học sinh' : role === 'LECTURER' ? '👨‍🏫 Giảng viên' : role;
+    document.getElementById('profile-email').textContent      = email;
+
+    const campusRow = document.getElementById('profile-campus-row');
+    if (campus) { document.getElementById('profile-campus').textContent = campus; campusRow.classList.remove('hidden'); }
+    else campusRow.classList.add('hidden');
+
+    const dobRow = document.getElementById('profile-dob-row');
+    if (dob) { document.getElementById('profile-dob').textContent = dob; dobRow.classList.remove('hidden'); }
+    else dobRow.classList.add('hidden');
+
+    const expRow = document.getElementById('profile-expertise-row');
+    if (expertise) { document.getElementById('profile-expertise').textContent = expertise; expRow.classList.remove('hidden'); }
+    else expRow.classList.add('hidden');
+
+    // Edit form
+    document.getElementById('edit-firstname').value = u.FirstName || u.firstName || '';
+    document.getElementById('edit-lastname').value  = u.LastName  || u.lastName  || '';
+    document.getElementById('edit-dob').value       = dob;
+
+    if (role === 'STUDENT') {
+        document.getElementById('edit-campus-wrap').classList.remove('hidden');
+        document.getElementById('edit-expertise-wrap').classList.add('hidden');
+        document.getElementById('edit-bio-wrap').classList.add('hidden');
+        document.getElementById('edit-campus').value = campus;
+    } else if (role === 'LECTURER') {
+        document.getElementById('edit-campus-wrap').classList.add('hidden');
+        document.getElementById('edit-expertise-wrap').classList.remove('hidden');
+        document.getElementById('edit-bio-wrap').classList.remove('hidden');
+        document.getElementById('edit-expertise').value = expertise;
+        document.getElementById('edit-bio').value = bio;
+    }
+}
+
+// ── TABS ──────────────────────────────────────────────────────────
+function switchTab(tab) {
+    ['info','security'].forEach(t => {
+        document.getElementById('tab-'+t).classList.toggle('active', t === tab);
+        document.getElementById('panel-'+t).classList.toggle('hidden', t !== tab);
+    });
+}
+
+// ── AVATAR ────────────────────────────────────────────────────────
+function handleAvatarChange(input) {
+    const file = input.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) { showToast('Ảnh quá lớn (tối đa 10MB)', 'error'); return; }
+
+    selectedAvatarFile = file;
+    const reader = new FileReader();
+    reader.onload = e => {
+        document.getElementById('avt-img').src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    document.getElementById('avt-actions').classList.remove('hidden');
+}
+
+function cancelAvatarChange() {
+    selectedAvatarFile = null;
+    document.getElementById('avt-input').value = '';
+    document.getElementById('avt-actions').classList.add('hidden');
+    // Restore original
+    const avtUrl = currentUser?.AvtUrl || currentUser?.avtUrl || '';
+    const name = [(currentUser?.FirstName||''), (currentUser?.LastName||'')].join(' ').trim();
+    document.getElementById('avt-img').src = avtUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(name||'U')}&background=0891b2&color=fff&size=112`;
+}
+
+async function uploadAvatar() {
+    if (!selectedAvatarFile || !currentUser) return;
+    const btn = document.getElementById('btn-save-avt');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div> Đang lưu...';
+
+    try {
+        // Upload file
+        const fd = new FormData();
+        fd.append('file', selectedAvatarFile);
+        const token = getToken();
+        const uploadRes = await fetch('/api/files/upload-image', {
+            method: 'POST',
+            headers: token ? { 'Authorization': 'Bearer ' + token } : {},
+            body: fd
+        });
+        const uploadData = await uploadRes.json();
+        const newAvatarUrl = uploadData?.Result?.url || uploadData?.result?.url
+                          || uploadData?.Result || uploadData?.result || uploadData?.url;
+
+        if (!newAvatarUrl) throw new Error('Upload thất bại');
+
+        // Update only avatar via dedicated field — no password needed
+        const userId = currentUser.Id || currentUser.id;
+        await apiFetch('/api/users/' + userId + '/avatar', {
+            method: 'PUT',
+            body: JSON.stringify({ AvtUrl: newAvatarUrl })
+        });
+
+        currentUser = { ...currentUser, AvtUrl: newAvatarUrl, avtUrl: newAvatarUrl };
+        localStorage.setItem('fapanese_user', JSON.stringify(currentUser));
+
+        showToast('Ảnh đại diện đã được cập nhật!', 'success');
+        document.getElementById('avt-actions').classList.add('hidden');
+        selectedAvatarFile = null;
+
+        // Update navbar avatar
+        const navImg = document.getElementById('nav-avatar-img');
+        if (navImg) { navImg.src = newAvatarUrl; navImg.classList.remove('hidden'); document.getElementById('nav-avatar-initial')?.classList.add('hidden'); }
+    } catch (e) {
+        showToast('Lỗi cập nhật ảnh: ' + (e.message || 'unknown'), 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '💾 Lưu ảnh';
+    }
+}
+
+// ── SAVE PROFILE ──────────────────────────────────────────────────
+async function saveProfile() {
+    const btn = document.getElementById('btn-save-profile');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div> Đang lưu...';
+
+    try {
+        const userId   = currentUser.Id || currentUser.id;
+        const role     = (currentUser.Role || currentUser.role || currentUser.Roles?.[0] || '').toUpperCase();
+        const payload  = {
+            Email:       currentUser.Email    || currentUser.email,
+            FirstName:   document.getElementById('edit-firstname').value.trim(),
+            LastName:    document.getElementById('edit-lastname').value.trim(),
+            DateOfBirth: document.getElementById('edit-dob').value,
+            AvtUrl:      currentUser.AvtUrl   || currentUser.avtUrl || '',
+            Campus:      role === 'STUDENT' ? document.getElementById('edit-campus').value : (currentUser.Campus || ''),
+            Expertise:   role === 'LECTURER' ? document.getElementById('edit-expertise').value.trim() : (currentUser.Expertise || ''),
+            Bio:         role === 'LECTURER' ? document.getElementById('edit-bio').value.trim() : (currentUser.Bio || ''),
+            Roles:       currentUser.Roles || [role],
+        };
+
+        await apiFetch('/api/users/' + userId + '/profile', { method: 'PUT', body: JSON.stringify(payload) });
+
+        currentUser = { ...currentUser, ...payload };
+        localStorage.setItem('fapanese_user', JSON.stringify(currentUser));
+        populateProfile(currentUser);
+        showToast('Thông tin đã được cập nhật!', 'success');
+    } catch (e) {
+        showToast('Lỗi cập nhật: ' + (e.message || 'unknown'), 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '💾 Lưu thông tin';
+    }
+}
+
+// ── CHANGE PASSWORD ───────────────────────────────────────────────
+async function changePassword() {
+    const errEl = document.getElementById('pwd-error');
+    const sucEl = document.getElementById('pwd-success');
+    const btn   = document.getElementById('btn-change-pwd');
+    errEl.classList.add('hidden');
+    sucEl.classList.add('hidden');
+
+    const current = document.getElementById('pwd-current').value;
+    const newPwd  = document.getElementById('pwd-new').value;
+    const confirm = document.getElementById('pwd-confirm').value;
+
+    if (!current || !newPwd) { errEl.textContent = 'Vui lòng nhập đầy đủ'; errEl.classList.remove('hidden'); return; }
+    if (newPwd !== confirm)  { errEl.textContent = 'Mật khẩu mới không khớp'; errEl.classList.remove('hidden'); return; }
+    if (newPwd.length < 8)  { errEl.textContent = 'Mật khẩu phải có ít nhất 8 ký tự'; errEl.classList.remove('hidden'); return; }
+
+    btn.disabled = true;
+    btn.innerHTML = '<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div> Đang đổi...';
+
+    try {
+        const userId = currentUser.Id || currentUser.id;
+        const res = await apiFetch('/api/users/' + userId + '/change-password', {
+            method: 'POST',
+            body: JSON.stringify({ OldPassword: current, NewPassword: newPwd })
+        });
+
+        if (res?.Code === 200 || res?.code === 200) {
+            sucEl.textContent = 'Đổi mật khẩu thành công!';
+            sucEl.classList.remove('hidden');
+            document.getElementById('pwd-current').value = '';
+            document.getElementById('pwd-new').value     = '';
+            document.getElementById('pwd-confirm').value = '';
+        } else {
+            errEl.textContent = res?.Message || res?.message || 'Đổi mật khẩu thất bại';
+            errEl.classList.remove('hidden');
+        }
+    } catch (e) {
+        errEl.textContent = 'Lỗi: ' + (e.message || 'unknown');
+        errEl.classList.remove('hidden');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '🔑 Cập nhật mật khẩu';
+    }
+}
+</script>
+}

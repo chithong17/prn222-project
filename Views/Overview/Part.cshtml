@@ -1,0 +1,56 @@
+@{
+    ViewData["Title"] = "Tổng ôn tập";
+    Layout = "_Layout";
+}
+
+@section Styles {
+    @await Html.PartialAsync("_PartStyles")
+}
+
+<!-- Page background -->
+<div style="background:#f0f4f8; min-height:calc(100vh - 64px)">
+<div class="max-w-6xl mx-auto px-4 py-8 flex flex-col lg:flex-row gap-6">
+
+    <!-- ════ SIDEBAR ════ -->
+    <aside class="lg:w-72 flex-shrink-0">
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 sticky top-24 shadow-sm">
+            <!-- Back link -->
+            <a href="javascript:history.back()" id="back-link"
+               class="flex items-center gap-2 text-gray-500 hover:text-cyan-700 text-sm font-medium mb-5 transition-colors group">
+                <svg class="w-4 h-4 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                <span id="back-text">Quay lại</span>
+            </a>
+
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 px-1">Nội dung ôn tập</p>
+            <div id="sidebar-parts">
+                <div class="flex flex-col items-center py-8 gap-3">
+                    <div class="w-6 h-6 border-[3px] border-t-transparent rounded-full animate-spin"
+                         style="border-color:#82DAE6;border-top-color:transparent"></div>
+                    <p class="text-gray-400 text-xs">Đang tải...</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ════ MAIN ════ -->
+    <main class="flex-1 min-w-0">
+        <div id="main-loading" class="flex flex-col items-center justify-center py-24 bg-white rounded-2xl border border-gray-200">
+            <div class="w-10 h-10 border-[3px] border-t-transparent rounded-full animate-spin mb-4"
+                 style="border-color:#82DAE6;border-top-color:transparent"></div>
+            <p class="text-gray-400 font-medium">Đang tải nội dung...</p>
+        </div>
+        <div id="main-list"   class="hidden"></div>
+        <div id="main-detail" class="hidden"></div>
+    </main>
+</div>
+</div>
+
+@section Scripts {
+    <script src="~/js/overview/part-helpers.js?v=5"></script>
+    <script src="~/js/overview/part-speech.js?v=7"></script>
+    <script src="~/js/overview/part-exam.js?v=12"></script>
+    <script src="~/js/overview/part-speaking.js?v=8"></script>
+    <script src="~/js/overview/part-init.js?v=5"></script>
+}

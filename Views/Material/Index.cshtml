@@ -1,0 +1,127 @@
+@{
+    ViewData["Title"] = "Quản lý tài liệu";
+    Layout = "_Layout";
+}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-white">Tài liệu học tập 📄</h1>
+            <p class="text-gray-400 mt-1">Quản lý tài liệu cho các lớp học</p>
+        </div>
+        <button onclick="showUploadModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl transition-all flex items-center gap-2 text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            Tải lên tài liệu
+        </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="flex flex-wrap gap-3 mb-6">
+        <select id="filter-type" onchange="filterMaterials()" class="bg-gray-900 border border-gray-700 text-white rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-indigo-500">
+            <option value="">Tất cả loại</option>
+            <option value="PDF">PDF</option>
+            <option value="VIDEO">Video</option>
+            <option value="AUDIO">Audio</option>
+            <option value="DOCUMENT">Document</option>
+            <option value="EXERCISE">Bài tập</option>
+        </select>
+        <input id="search-mat" type="text" placeholder="🔍 Tìm tài liệu..." oninput="filterMaterials()"
+               class="bg-gray-900 border border-gray-700 text-white rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-indigo-500 w-64"/>
+    </div>
+
+    <div id="materials-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="col-span-3 text-center py-16"><div class="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div><p class="text-gray-400">Đang tải...</p></div>
+    </div>
+</div>
+
+<!-- Upload Modal -->
+<div id="upload-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-gray-900 border border-gray-700 rounded-2xl p-6 w-full max-w-md">
+        <h3 class="text-xl font-bold text-white mb-5">Tải lên tài liệu mới</h3>
+        <div class="space-y-4">
+            <div><label class="block text-sm text-gray-400 mb-1">Tiêu đề *</label>
+                <input id="inp-title" type="text" placeholder="Tên tài liệu" class="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500"/></div>
+            <div><label class="block text-sm text-gray-400 mb-1">Mô tả</label>
+                <textarea id="inp-desc" rows="2" placeholder="Mô tả ngắn" class="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 resize-none"></textarea></div>
+            <div><label class="block text-sm text-gray-400 mb-1">URL tài liệu *</label>
+                <input id="inp-url" type="url" placeholder="https://..." class="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500"/></div>
+            <div><label class="block text-sm text-gray-400 mb-1">Loại tài liệu</label>
+                <select id="inp-type" class="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                    <option value="PDF">PDF</option><option value="VIDEO">Video</option><option value="AUDIO">Audio</option><option value="DOCUMENT">Document</option><option value="EXERCISE">Bài tập</option>
+                </select></div>
+        </div>
+        <div class="flex gap-3 mt-6">
+            <button onclick="hideUploadModal()" class="flex-1 border border-gray-700 text-gray-300 py-2.5 rounded-xl text-sm">Hủy</button>
+            <button onclick="createMaterial()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl text-sm font-medium">Tải lên</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const TYPE_ICONS = { PDF: '📄', VIDEO: '🎬', AUDIO: '🎵', DOCUMENT: '📝', EXERCISE: '✏️' };
+let allMaterials = [];
+
+async function loadMaterials() {
+    const data = await apiFetch('/api/materials');
+    allMaterials = data?.Result || [];
+    renderMaterials(allMaterials);
+}
+
+function renderMaterials(mats) {
+    const el = document.getElementById('materials-grid');
+    if (!mats.length) { el.innerHTML = '<div class="col-span-3 text-center py-16 text-gray-500">Chưa có tài liệu</div>'; return; }
+    el.innerHTML = mats.map(m => `
+        <div class="bg-gray-900/50 border border-gray-800 rounded-2xl p-5 hover:border-indigo-500/30 transition-all">
+            <div class="flex items-start gap-3 mb-3">
+                <div class="w-11 h-11 bg-indigo-600/20 rounded-xl flex items-center justify-center text-xl flex-shrink-0">${TYPE_ICONS[m.Type] || '📄'}</div>
+                <div class="flex-1 min-w-0">
+                    <h3 class="text-white font-medium truncate">${m.Title}</h3>
+                    <span class="text-xs bg-gray-700 text-gray-300 px-2 py-0.5 rounded-full">${m.Type}</span>
+                </div>
+            </div>
+            ${m.Description ? `<p class="text-gray-400 text-sm mb-3 line-clamp-2">${m.Description}</p>` : ''}
+            <div class="flex gap-2 mt-3">
+                ${m.FileUrl ? `<a href="${m.FileUrl}" target="_blank" class="flex-1 text-center text-sm bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 py-2 rounded-xl transition-all">Xem / Tải về</a>` : ''}
+                <button onclick="deleteMaterial(${m.Id})" class="text-sm text-red-400 hover:text-red-300 px-3 py-2 transition-colors">🗑️</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function filterMaterials() {
+    const q = document.getElementById('search-mat').value.toLowerCase();
+    const t = document.getElementById('filter-type').value;
+    renderMaterials(allMaterials.filter(m =>
+        (!t || m.Type === t) && (!q || (m.Title||'').toLowerCase().includes(q))
+    ));
+}
+
+function showUploadModal() { document.getElementById('upload-modal').classList.remove('hidden'); }
+function hideUploadModal() { document.getElementById('upload-modal').classList.add('hidden'); }
+
+async function createMaterial() {
+    const user = getUser();
+    const body = {
+        Title: document.getElementById('inp-title').value,
+        Description: document.getElementById('inp-desc').value,
+        FileUrl: document.getElementById('inp-url').value,
+        Type: document.getElementById('inp-type').value,
+        LecturerId: user?.Id
+    };
+    if (!body.Title || !body.FileUrl) { showToast('Vui lòng điền tiêu đề và URL', 'error'); return; }
+    const data = await apiFetch('/api/materials', { method: 'POST', body: JSON.stringify(body) });
+    if (data?.Code === 1000) { showToast('Tải lên thành công!'); hideUploadModal(); loadMaterials(); }
+    else showToast(data?.Message || 'Lỗi', 'error');
+}
+
+async function deleteMaterial(id) {
+    const ok = await showConfirm('Xóa tài liệu?', 'Tài liệu này sẽ bị xóa khỏi kho tài liệu.', 'danger');
+    if (!ok) return;
+    const data = await apiFetch(`/api/materials/${id}`, { method: 'DELETE' });
+    if (data?.Code === 1000) { showToast('Đã xóa'); loadMaterials(); }
+    else showToast('Lỗi xóa', 'error');
+}
+
+document.addEventListener('DOMContentLoaded', loadMaterials);
+</script>
+}

@@ -1,0 +1,284 @@
+@{
+    ViewData["Title"] = "Quản lý Lớp học";
+    Layout = "_Layout";
+}
+
+@section Styles {
+<style>
+.admin-page { background: #f0f4f8; min-height: calc(100vh - 64px); }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.data-table thead th {
+    position: sticky; top: 0; z-index: 10;
+    background: #fff;
+    padding: 12px 16px; font-size: 0.72rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    color: #9ca3af; border-bottom: 1.5px solid #f1f5f9;
+    white-space: nowrap; text-align: left;
+}
+.data-table tbody tr { border-bottom: 1px solid #f8fafc; transition: background 0.15s; }
+.data-table tbody tr:hover { background: rgba(130,218,230,0.04); }
+.data-table tbody td { padding: 12px 16px; vertical-align: middle; }
+.data-table tbody tr:last-child { border-bottom: none; }
+
+.btn-icon { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 11px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; transition: all 0.15s; cursor: pointer; border: none; white-space: nowrap; }
+.btn-detail { background: #eff6ff; color: #3b82f6; border: 1px solid #bfdbfe; }
+.btn-detail:hover { background: #dbeafe; }
+.btn-edit   { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+.btn-edit:hover   { background: #fef3c7; }
+.btn-del    { background: #fef2f2; color: #ef4444; border: 1px solid #fecaca; }
+.btn-del:hover    { background: #fee2e2; }
+
+.f-input {
+    width: 100%; background: #f9fafb;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 10px; padding: 10px 13px;
+    color: #111827; font-size: 0.875rem; outline: none;
+    transition: border-color 0.2s;
+}
+.f-input:focus { border-color: #82DAE6; background: #fff; box-shadow: 0 0 0 3px rgba(130,218,230,0.12); }
+.f-label { font-size: 0.72rem; font-weight: 600; color: #6b7280; margin-bottom: 5px; display: block; }
+</style>
+}
+
+<div class="admin-page px-4 sm:px-6 lg:px-8 py-8">
+  <div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-7">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+          <span>🏫</span> Quản lý Lớp học
+        </h1>
+        <p class="text-sm text-gray-500 mt-1">Tạo, cập nhật và theo dõi các lớp đang mở.</p>
+      </div>
+      <button onclick="openClassModal()"
+              class="inline-flex items-center gap-2 text-white font-semibold px-5 py-2.5 rounded-xl transition-all hover:scale-[1.02] text-sm"
+              style="background:linear-gradient(135deg,#82DAE6,#0ea5e9);box-shadow:0 4px 14px rgba(130,218,230,0.4)">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+        </svg>
+        Tạo lớp
+      </button>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-gray-100 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+        <div class="relative flex-1 max-w-sm">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
+          </svg>
+          <input id="class-search" oninput="renderClasses()" placeholder="Tìm tên lớp, khóa học, giảng viên..."
+                 class="f-input pl-9 text-sm" />
+        </div>
+        <div class="flex items-center gap-1.5 text-sm text-gray-500 bg-gray-50 border border-gray-200 px-4 py-2 rounded-xl whitespace-nowrap">
+          Tổng: <span id="class-count" class="font-bold ml-1" style="color:#0891b2">0</span> lớp
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Lớp học</th>
+              <th>Khóa học</th>
+              <th>Giảng viên</th>
+              <th>Học kỳ</th>
+              <th>Online</th>
+              <th>Sinh viên</th>
+              <th class="text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="class-tbody"></tbody>
+        </table>
+        <div id="class-empty" class="hidden flex flex-col items-center py-16 gap-3">
+          <div class="w-16 h-16 bg-gray-50 border border-gray-200 rounded-2xl flex items-center justify-center text-3xl">🏫</div>
+          <p class="text-gray-700 font-semibold">Chưa có lớp học nào</p>
+          <p class="text-gray-400 text-sm">Nhấn "Tạo lớp" để bắt đầu</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="class-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+     onclick="if(event.target===this)closeClassModal()">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-xl p-6">
+    <div class="flex items-center justify-between mb-5">
+      <div>
+        <h2 id="class-modal-title" class="text-lg font-bold text-gray-900">Tạo lớp</h2>
+        <p class="text-gray-400 text-xs mt-0.5">Điền đầy đủ thông tin lớp học</p>
+      </div>
+      <button onclick="closeClassModal()" class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <input type="hidden" id="class-id" />
+    <div class="grid grid-cols-1 gap-4">
+      <div>
+        <label class="f-label">Tên lớp <span class="text-red-500">*</span></label>
+        <input id="class-name" class="f-input" placeholder="VD: JP-N5-01-Spring2026" />
+      </div>
+      <div>
+        <label class="f-label">Học kỳ <span class="text-red-500">*</span></label>
+        <input id="class-semester" placeholder="VD: Spring 2026" class="f-input" />
+      </div>
+      <div>
+        <label class="f-label">Khóa học <span class="text-red-500">*</span></label>
+        <select id="class-course" class="f-input" style="appearance:none;cursor:pointer"><option value="">-- Chọn khóa học --</option></select>
+      </div>
+      <div>
+        <label class="f-label">Giảng viên <span class="text-red-500">*</span></label>
+        <select id="class-lecturer" class="f-input" style="appearance:none;cursor:pointer"><option value="">-- Chọn giảng viên --</option></select>
+      </div>
+      <div>
+        <label class="f-label">Link Google Meet</label>
+        <input id="class-meet" class="f-input" placeholder="https://meet.google.com/..." />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="f-label">Thời khóa biểu</label>
+          <input id="class-schedule" class="f-input" placeholder="VD: Thứ 2, Thứ 4" />
+        </div>
+        <div>
+          <label class="f-label">Thời gian học</label>
+          <input id="class-study-time" class="f-input" placeholder="VD: 19:30 - 21:00" />
+        </div>
+      </div>
+    </div>
+    <div class="flex gap-3 mt-6">
+      <button onclick="saveClass()" id="btn-save-class"
+              class="flex-1 text-white font-semibold py-2.5 rounded-xl transition-all"
+              style="background:linear-gradient(135deg,#82DAE6,#0ea5e9)">
+        Lưu lớp
+      </button>
+      <button onclick="closeClassModal()" class="flex-1 border border-gray-200 text-gray-500 hover:bg-gray-50 py-2.5 rounded-xl transition-all">
+        Hủy
+      </button>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+<script>
+let classes = [], courses = [], lecturers = [];
+
+async function initClasses() {
+  if (!requireAdmin()) return;
+  const [classData, courseData, lecturerData] = await Promise.all([
+    apiFetch('/api/classes'),
+    apiFetch('/api/courses'),
+    apiFetch('/api/users/lecturers')
+  ]);
+  classes = classData?.Result || [];
+  courses = courseData?.Result || [];
+  lecturers = (lecturerData?.Result || []).filter(x => x.Status === 3);
+  fillSelects();
+  renderClasses();
+}
+
+function fillSelects() {
+  document.getElementById('class-course').innerHTML =
+    '<option value="">-- Chọn khóa học --</option>' +
+    courses.map(c => `<option value="${c.Id}">${esc(c.CourseName)}</option>`).join('');
+  document.getElementById('class-lecturer').innerHTML =
+    '<option value="">-- Chọn giảng viên --</option>' +
+    lecturers.map(l => `<option value="${l.Id}">${esc([l.FirstName,l.LastName].filter(Boolean).join(' ') || l.Email)}</option>`).join('');
+}
+
+function renderClasses() {
+  const q = (document.getElementById('class-search')?.value || '').toLowerCase();
+  const rows = classes.filter(c => [c.ClassName,c.CourseName,c.LecturerName,c.Semester].join(' ').toLowerCase().includes(q));
+  document.getElementById('class-count').textContent = rows.length;
+
+  const empty = document.getElementById('class-empty');
+  const tbody = document.getElementById('class-tbody');
+
+  if (!rows.length) {
+    tbody.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  tbody.innerHTML = rows.map(c => `
+    <tr>
+      <td><span class="font-bold text-gray-900">${esc(c.ClassName)}</span></td>
+      <td><span class="text-gray-600 text-sm">${esc(c.CourseName || '')}</span></td>
+      <td><span class="text-gray-600 text-sm">${esc(c.LecturerName || '')}</span></td>
+      <td><span class="px-2 py-1 rounded-lg bg-gray-100 text-gray-600 text-xs font-semibold">${esc(c.Semester || '')}</span></td>
+      <td>
+        <div class="text-xs text-gray-600">${esc(c.Schedule || 'Chưa có')}</div>
+        <div class="text-xs text-gray-400">${esc(c.StudyTime || '')}</div>
+      </td>
+      <td><span class="text-gray-600 text-sm">${c.StudentCount || 0}</span></td>
+      <td>
+        <div class="flex items-center gap-1.5 justify-end">
+          <a href="/class/detail/${c.Id}" class="btn-icon btn-detail" title="Chi tiết">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Chi tiết
+          </a>
+          <button onclick="openClassModal(${c.Id})" class="btn-icon btn-edit" title="Sửa">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            Sửa
+          </button>
+          <button onclick="deleteClass(${c.Id})" class="btn-icon btn-del" title="Xóa">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            Xóa
+          </button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function openClassModal(id) {
+  const item = classes.find(c => c.Id === id);
+  document.getElementById('class-id').value = item?.Id || '';
+  document.getElementById('class-name').value = item?.ClassName || '';
+  document.getElementById('class-semester').value = item?.Semester || '';
+  document.getElementById('class-course').value = item?.CourseId || courses[0]?.Id || '';
+  document.getElementById('class-lecturer').value = item?.LecturerId || lecturers[0]?.Id || '';
+  document.getElementById('class-meet').value = item?.GoogleMeetLink || '';
+  document.getElementById('class-schedule').value = item?.Schedule || '';
+  document.getElementById('class-study-time').value = item?.StudyTime || '';
+  document.getElementById('class-modal-title').textContent = item ? 'Cập nhật lớp' : 'Tạo lớp';
+  document.getElementById('class-modal').classList.remove('hidden');
+}
+function closeClassModal() { document.getElementById('class-modal').classList.add('hidden'); }
+
+async function saveClass() {
+  const btn = document.getElementById('btn-save-class');
+  const id = document.getElementById('class-id').value;
+  const body = {
+    ClassName: document.getElementById('class-name').value.trim(),
+    Semester: document.getElementById('class-semester').value.trim(),
+    CourseId: Number(document.getElementById('class-course').value),
+    LecturerId: document.getElementById('class-lecturer').value,
+    GoogleMeetLink: document.getElementById('class-meet').value.trim() || null,
+    Schedule: document.getElementById('class-schedule').value.trim() || null,
+    StudyTime: document.getElementById('class-study-time').value.trim() || null
+  };
+  if (!body.ClassName || !body.Semester || !body.CourseId || !body.LecturerId) {
+    showToast('Vui lòng nhập đầy đủ thông tin', 'error'); return;
+  }
+  btn.disabled = true;
+  btn.innerHTML = '<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto"></div>';
+  const data = await apiFetch(id ? `/api/classes/${id}` : '/api/classes', { method: id ? 'PUT' : 'POST', body: JSON.stringify(body) });
+  btn.disabled = false; btn.textContent = 'Lưu lớp';
+  if (data?.Code === 1000) {
+    showToast(id ? 'Đã cập nhật lớp học' : 'Đã tạo lớp học', 'success');
+    closeClassModal(); await initClasses();
+  } else showToast(data?.Message || 'Lỗi lưu lớp', 'error');
+}
+
+async function deleteClass(id) {
+  const item = classes.find(c => c.Id === id);
+  const ok = await showConfirm('Xóa lớp học?', `Lớp "${item?.ClassName || id}" sẽ bị xóa và không thể hoàn tác.`, 'danger');
+  if (!ok) return;
+  const data = await apiFetch(`/api/classes/${id}`, { method: 'DELETE' });
+  if (data?.Code === 1000) { showToast('Đã xóa lớp học', 'success'); await initClasses(); }
+  else showToast(data?.Message || 'Lỗi xóa lớp', 'error');
+}
+
+function esc(v) { return String(v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+document.addEventListener('DOMContentLoaded', initClasses);
+</script>
+}

@@ -1,0 +1,934 @@
+@{
+    ViewData["Title"] = "Bảng chữ cái tiếng Nhật — Hiragana, Katakana, Kanji";
+    ViewData["Description"] = "Học bảng chữ cái tiếng Nhật: Hiragana, Katakana và Kanji N5 cơ bản với phát âm chuẩn";
+    Layout = "_Layout";
+}
+
+@section Styles {
+<style>
+/* ══════════════════════════════════════════════
+   ALPHABET PAGE — Light UI (fapanese-web style)
+══════════════════════════════════════════════ */
+
+/* Page wrapper */
+.alpha-page { background: #F5F7FA; min-height: 100vh; }
+
+/* ── Tab pills ────────────────────────────── */
+.alpha-tab {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 20px; border-radius: 14px;
+    font-weight: 700; font-size: 13px; cursor: pointer;
+    transition: all 0.2s; border: 1.5px solid transparent;
+    white-space: nowrap;
+}
+.alpha-tab.active {
+    background: #82DAE6; color: #fff;
+    border-color: #82DAE6;
+    box-shadow: 0 4px 14px rgba(130,218,230,0.35);
+}
+.alpha-tab:not(.active) {
+    background: #fff; color: #6b7280;
+    border-color: #e5e7eb;
+}
+.alpha-tab:not(.active):hover {
+    border-color: #82DAE6; color: #0e7490;
+    background: #f0fdff;
+}
+#tab-practice.active {
+    background: linear-gradient(135deg,#0ea5e9,#82DAE6);
+    border-color: #0ea5e9;
+    box-shadow: 0 4px 14px rgba(14,165,233,0.3);
+}
+#tab-practice:not(.active):hover { border-color: #0ea5e9; color: #0ea5e9; }
+
+/* ── Character cards ──────────────────────── */
+.char-card {
+    background: #fff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 14px; padding: 14px 6px;
+    text-align: center; cursor: pointer;
+    transition: all 0.18s cubic-bezier(0.4,0,0.2,1);
+    user-select: none; position: relative; overflow: hidden;
+}
+.char-card:hover {
+    border-color: #82DAE6;
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 8px 20px rgba(130,218,230,0.25);
+    background: #f0fdff;
+}
+.char-card:active { transform: scale(0.97); }
+.char-card.playing {
+    border-color: #82DAE6;
+    background: rgba(130,218,230,0.12);
+    animation: cardGlow 0.5s ease;
+}
+@@keyframes cardGlow {
+    0%  { box-shadow: 0 0 0 0   rgba(130,218,230,0.6); }
+    100%{ box-shadow: 0 0 0 12px rgba(130,218,230,0);   }
+}
+
+/* ── Row group headers ────────────────────── */
+.row-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; margin-top: 22px; }
+.row-badge {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+    color: #0891b2; text-transform: uppercase;
+    background: #ecfeff; border: 1px solid #a5f3fc;
+    padding: 2px 10px; border-radius: 99px;
+}
+
+/* ── Search highlight ─────────────────────── */
+.char-card.match { border-color: #34d399; background: #f0fdf4; }
+.char-card.no-match { opacity: 0.2; pointer-events: none; }
+
+/* ── Kanji level badge ────────────────────── */
+.kanji-card .level-badge {
+    position: absolute; top: 5px; right: 5px;
+    font-size: 9px; font-weight: 700;
+    background: rgba(245,158,11,0.12); color: #d97706;
+    border-radius: 6px; padding: 2px 5px;
+}
+
+/* ══ PRACTICE PANEL ══════════════════════════ */
+#practice-panel { display: none; }
+#practice-panel.active { display: block; }
+#learn-panel { display: block; }
+#learn-panel.hidden { display: none; }
+
+/* Practice char display */
+.prac-char-box {
+    background: linear-gradient(135deg, rgba(130,218,230,0.12) 0%, rgba(14,165,233,0.06) 100%);
+    border: 2px solid rgba(130,218,230,0.35);
+    border-radius: 28px; padding: 40px 20px;
+    text-align: center; position: relative;
+    transition: all 0.3s ease;
+}
+.prac-char-box.correct-anim {
+    border-color: #34d399;
+    background: rgba(52,211,153,0.08);
+    animation: popIn 0.35s ease;
+}
+.prac-char-box.wrong-anim {
+    border-color: #f87171;
+    background: rgba(248,113,113,0.06);
+    animation: shake 0.35s ease;
+}
+
+@@keyframes popIn  { 0%{transform:scale(1)} 50%{transform:scale(1.06)} 100%{transform:scale(1)} }
+@@keyframes shake  { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 60%{transform:translateX(8px)} }
+@@keyframes slideIn{ from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+.prac-char {
+    font-size: clamp(72px, 14vw, 120px);
+    line-height: 1; color: #111827;
+    font-family: 'Noto Sans JP', sans-serif;
+}
+.prac-meaning { color: #6b7280; font-size: 13px; margin-top: 4px; }
+
+/* Input */
+.prac-input {
+    width: 100%; background: #fff;
+    border: 2px solid #d1d5db;
+    border-radius: 16px; padding: 16px 20px;
+    font-size: 22px; font-weight: 700;
+    color: #111827; text-align: center; outline: none;
+    transition: all 0.2s; letter-spacing: 2px;
+}
+.prac-input:focus   { border-color: #82DAE6; box-shadow: 0 0 0 4px rgba(130,218,230,0.15); }
+.prac-input.correct { border-color: #34d399; background: #f0fdf4; color: #065f46; }
+.prac-input.wrong   { border-color: #f87171; background: #fff1f2; color: #991b1b; }
+
+/* Feedback */
+.prac-feedback {
+    height: 28px; display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: 15px; gap: 6px;
+}
+
+/* Progress bar */
+.prac-progress-track { height: 7px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
+.prac-progress-fill  { height: 100%; border-radius: 99px; background: linear-gradient(90deg,#82DAE6,#0ea5e9); transition: width 0.4s ease; }
+
+/* Score chips */
+.score-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+.chip-correct { background: #dcfce7; color: #166534; }
+.chip-wrong   { background: #fee2e2; color: #991b1b; }
+.chip-skip    { background: #f3f4f6; color: #6b7280; }
+
+/* Practice mode buttons */
+.prac-mode-btn {
+    padding: 9px 18px; border-radius: 10px;
+    border: 1.5px solid #e5e7eb;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s; color: #6b7280; background: #fff;
+}
+.prac-mode-btn.active       { border-color: #82DAE6; color: #0891b2; background: #ecfeff; }
+.prac-mode-btn:not(.active):hover { border-color: #82DAE6; color: #0891b2; }
+
+/* Result card */
+.result-card {
+    background: #fff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 24px; padding: 36px 28px;
+    text-align: center; animation: slideIn 0.4s ease;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+}
+
+/* Setup card */
+.setup-card {
+    background: #fff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 20px; padding: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+
+/* Toggle switch */
+.toggle-track {
+    position: relative; width: 44px; height: 24px;
+    border-radius: 99px; cursor: pointer;
+    transition: background 0.2s;
+}
+.toggle-track.on  { background: #82DAE6; }
+.toggle-track.off { background: #d1d5db; }
+.toggle-thumb {
+    position: absolute; top: 2px; width: 20px; height: 20px;
+    background: #fff; border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    transition: left 0.2s;
+}
+.toggle-track.on  .toggle-thumb { left: 22px; }
+.toggle-track.off .toggle-thumb { left: 2px; }
+</style>
+}
+
+<div class="alpha-page">
+    <!-- ── Hero Header ── -->
+    <div class="bg-white border-b border-gray-100">
+        <div class="max-w-6xl mx-auto px-4 py-10">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <div class="w-1 h-8 rounded-full" style="background:#82DAE6"></div>
+                        <span class="text-sm font-semibold tracking-widest uppercase" style="color:#0891b2">Bảng chữ cái</span>
+                    </div>
+                    <h1 class="text-3xl md:text-4xl font-black text-gray-900 leading-tight">
+                        Bảng chữ cái tiếng Nhật
+                    </h1>
+                    <p class="text-gray-500 mt-2 max-w-lg text-sm leading-relaxed">
+                        Bấm vào mỗi ký tự để nghe phát âm chuẩn. Hiragana và Katakana là nền tảng bắt buộc để đọc tiếng Nhật.
+                    </p>
+                </div>
+                <!-- Quick stats -->
+                <div class="flex gap-3 flex-shrink-0">
+                    <div class="rounded-2xl px-4 py-3 text-center" style="background:rgba(130,218,230,0.12)">
+                        <p class="text-xl font-black" style="color:#0891b2">93</p>
+                        <p class="text-xs" style="color:#0891b2;opacity:0.7">Hiragana</p>
+                    </div>
+                    <div class="bg-amber-50 rounded-2xl px-4 py-3 text-center">
+                        <p class="text-xl font-black text-amber-600">80+</p>
+                        <p class="text-xs text-amber-500">Kanji N5</p>
+                    </div>
+                    <div class="bg-green-50 rounded-2xl px-4 py-3 text-center">
+                        <p class="text-xl font-black text-green-600">🎯</p>
+                        <p class="text-xs text-green-500">Luyện tập</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Controls bar ── -->
+    <div class="max-w-6xl mx-auto px-4 py-5">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <!-- Tabs -->
+            <div class="flex gap-2 flex-wrap">
+                <button class="alpha-tab active" id="tab-hiragana" onclick="switchTab('hiragana')">
+                    ひ Hiragana
+                </button>
+                <button class="alpha-tab" id="tab-katakana" onclick="switchTab('katakana')">
+                    カ Katakana
+                </button>
+                <button class="alpha-tab" id="tab-kanji" onclick="switchTab('kanji')">
+                    漢 Kanji N5
+                </button>
+                <button class="alpha-tab" id="tab-practice" onclick="switchTab('practice')">
+                    🎯 Luyện tập
+                </button>
+            </div>
+            <!-- Search -->
+            <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
+                </svg>
+                <input type="text" id="alpha-search"
+                       placeholder="Tìm: a, ka, こ, ア..."
+                       oninput="filterChars(this.value)"
+                       class="bg-white border border-gray-200 rounded-xl pl-9 pr-4 py-2.5 text-sm text-gray-700 placeholder-gray-400 outline-none transition-all w-52 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100" />
+            </div>
+        </div>
+
+        <!-- Info bar -->
+        <div id="learn-info" class="flex items-center gap-4 mt-4 text-sm text-gray-400">
+            <span id="char-count" class="font-semibold text-gray-600">46 ký tự</span>
+            <span>• Bấm để nghe phát âm</span>
+            <span class="ml-auto font-medium" style="color:#0891b2" id="played-count"></span>
+        </div>
+    </div>
+
+    <!-- ── LEARN PANEL ── -->
+    <div class="max-w-6xl mx-auto px-4 pb-12" id="learn-panel">
+        <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
+            <div id="char-grid"></div>
+        </div>
+    </div>
+
+    <!-- ══ PRACTICE PANEL ══ -->
+    <div id="practice-panel" class="max-w-6xl mx-auto px-4 pb-12">
+
+        <!-- Setup screen -->
+        <div id="prac-setup">
+            <div class="max-w-xl mx-auto">
+                <div class="setup-card mb-5">
+                    <h2 class="text-gray-800 font-bold text-lg mb-5 flex items-center gap-2">
+                        <span class="text-xl">⚙️</span> Cài đặt luyện tập
+                    </h2>
+
+                    <!-- Script selection -->
+                    <div class="mb-5">
+                        <label class="text-gray-500 text-sm font-semibold mb-3 block">Loại chữ</label>
+                        <div class="flex gap-2 flex-wrap" id="prac-script-btns">
+                            <button class="prac-mode-btn active" data-script="hiragana" onclick="setPracScript(this,'hiragana')">ひ Hiragana</button>
+                            <button class="prac-mode-btn" data-script="katakana" onclick="setPracScript(this,'katakana')">カ Katakana</button>
+                            <button class="prac-mode-btn" data-script="kanji" onclick="setPracScript(this,'kanji')">漢 Kanji N5</button>
+                            <button class="prac-mode-btn" data-script="all" onclick="setPracScript(this,'all')">🌀 Tất cả</button>
+                        </div>
+                    </div>
+
+                    <!-- Count -->
+                    <div class="mb-5">
+                        <label class="text-gray-500 text-sm font-semibold mb-3 block">
+                            Số câu hỏi: <span id="prac-count-label" class="font-black text-gray-800">20</span>
+                        </label>
+                        <input type="range" id="prac-count" min="5" max="80" value="20" step="5"
+                               oninput="document.getElementById('prac-count-label').textContent=this.value"
+                               class="w-full accent-cyan-400" />
+                        <div class="flex justify-between text-gray-400 text-xs mt-1"><span>5</span><span>80</span></div>
+                    </div>
+
+                    <!-- Hint toggle -->
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-gray-700 text-sm font-semibold">Hiển thị gợi ý nghĩa (Kanji)</div>
+                            <div class="text-gray-400 text-xs mt-0.5">Hiện ý nghĩa khi đang làm bài Kanji</div>
+                        </div>
+                        <button id="hint-toggle" onclick="toggleHint(this)"
+                                class="toggle-track on" style="border:none;outline:none">
+                            <span class="toggle-thumb"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="startPractice()"
+                        class="w-full text-white font-bold py-4 rounded-2xl text-base transition-all shadow-lg hover:-translate-y-0.5 hover:shadow-xl"
+                        style="background:linear-gradient(135deg,#82DAE6,#0ea5e9);box-shadow:0 4px 16px rgba(130,218,230,0.4)">
+                    🚀 Bắt đầu luyện tập
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz screen -->
+        <div id="prac-quiz" class="hidden max-w-lg mx-auto">
+            <!-- Top bar -->
+            <div class="flex items-center justify-between mb-5">
+                <button onclick="exitPractice()"
+                        class="text-gray-400 hover:text-gray-700 text-sm flex items-center gap-1.5 transition-colors font-medium">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    Thoát
+                </button>
+                <div class="flex items-center gap-2">
+                    <span class="score-chip chip-correct">✓ <span id="prac-correct">0</span></span>
+                    <span class="score-chip chip-wrong">✗ <span id="prac-wrong">0</span></span>
+                </div>
+                <span class="text-gray-400 text-sm font-mono font-bold">
+                    <span id="prac-current">1</span>/<span id="prac-total">20</span>
+                </span>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="prac-progress-track mb-6">
+                <div class="prac-progress-fill" id="prac-progress" style="width:0%"></div>
+            </div>
+
+            <!-- Char display -->
+            <div class="prac-char-box mb-5" id="prac-char-box">
+                <div class="prac-char jp-text" id="prac-char">?</div>
+                <div class="prac-meaning" id="prac-hint"></div>
+            </div>
+
+            <!-- Feedback -->
+            <div class="prac-feedback mb-3" id="prac-feedback"></div>
+
+            <!-- Input -->
+            <input type="text" id="prac-input" class="prac-input mb-4"
+                   placeholder="Nhập romaji..."
+                   onkeydown="handlePracKey(event)"
+                   autocomplete="off" autocorrect="off" spellcheck="false" />
+
+            <!-- Buttons -->
+            <div class="flex gap-3">
+                <button onclick="skipQuestion()" id="prac-skip-btn"
+                        class="flex-1 bg-white border-2 border-gray-200 hover:border-gray-300 text-gray-500 hover:text-gray-700 py-3 rounded-xl text-sm font-semibold transition-all">
+                    ⏭ Bỏ qua
+                </button>
+                <button onclick="checkAnswer()" id="prac-check-btn"
+                        class="flex-1 text-white font-bold py-3 rounded-xl text-sm transition-all"
+                        style="background:linear-gradient(135deg,#82DAE6,#0ea5e9);box-shadow:0 4px 12px rgba(130,218,230,0.35)">
+                    Kiểm tra →
+                </button>
+            </div>
+
+            <!-- Tip -->
+            <p class="text-center text-gray-400 text-xs mt-4">
+                Nhấn <kbd class="bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded text-xs font-mono">Enter</kbd> để kiểm tra
+                • <kbd class="bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded text-xs font-mono">Tab</kbd> để bỏ qua
+            </p>
+        </div>
+
+        <!-- Result screen -->
+        <div id="prac-result" class="hidden max-w-lg mx-auto">
+            <div class="result-card">
+                <div class="text-6xl mb-3" id="res-emoji">🎉</div>
+                <h2 class="text-2xl font-black text-gray-900 mb-1" id="res-title">Hoàn thành!</h2>
+                <p class="text-gray-400 text-sm mb-6" id="res-subtitle"></p>
+
+                <!-- Circle score -->
+                <div class="relative w-32 h-32 mx-auto mb-6">
+                    <svg viewBox="0 0 100 100" class="w-32 h-32 -rotate-90">
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#f3f4f6" stroke-width="10"/>
+                        <circle cx="50" cy="50" r="40" fill="none" stroke-width="10"
+                                stroke-linecap="round"
+                                id="res-circle"
+                                stroke-dasharray="251.2" stroke-dashoffset="251.2"
+                                style="transition: stroke-dashoffset 1s ease"/>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <span class="text-3xl font-black text-gray-900" id="res-pct">0%</span>
+                        <span class="text-gray-400 text-xs">chính xác</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-center gap-6 mb-6">
+                    <div class="text-center">
+                        <div class="text-2xl font-black text-green-500" id="res-correct">0</div>
+                        <div class="text-gray-400 text-xs mt-0.5">Đúng</div>
+                    </div>
+                    <div class="w-px bg-gray-100"></div>
+                    <div class="text-center">
+                        <div class="text-2xl font-black text-red-400" id="res-wrong">0</div>
+                        <div class="text-gray-400 text-xs mt-0.5">Sai</div>
+                    </div>
+                    <div class="w-px bg-gray-100"></div>
+                    <div class="text-center">
+                        <div class="text-2xl font-black text-gray-400" id="res-skip">0</div>
+                        <div class="text-gray-400 text-xs mt-0.5">Bỏ qua</div>
+                    </div>
+                </div>
+
+                <!-- Missed chars -->
+                <div id="res-missed-wrap" class="hidden mb-6 text-left">
+                    <div class="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-3">Ký tự cần ôn thêm</div>
+                    <div class="flex flex-wrap gap-2" id="res-missed"></div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button onclick="exitPractice()"
+                            class="flex-1 bg-white border-2 border-gray-200 hover:border-gray-300 text-gray-600 py-3 rounded-xl text-sm font-semibold transition-all">
+                        ← Cài đặt lại
+                    </button>
+                    <button onclick="startPractice()"
+                            class="flex-1 text-white font-bold py-3 rounded-xl text-sm transition-all"
+                            style="background:linear-gradient(135deg,#82DAE6,#0ea5e9)">
+                        🔄 Làm lại
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Tips section ── -->
+    <div class="bg-white border-t border-gray-100 py-10">
+        <div class="max-w-6xl mx-auto px-4">
+            <h2 class="text-lg font-black text-gray-800 mb-6 flex items-center gap-2">
+                ✨ Mẹo học bảng chữ cái hiệu quả
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-blue-50 rounded-2xl p-5 flex gap-4">
+                    <div class="text-blue-500 flex-shrink-0 mt-0.5 text-xl">📖</div>
+                    <div>
+                        <h3 class="font-bold text-gray-800 mb-1">Học theo hàng</h3>
+                        <p class="text-sm text-gray-500">Học 5 ký tự mỗi ngày theo từng hàng (あいうえお, かきくけこ...)</p>
+                    </div>
+                </div>
+                <div class="bg-green-50 rounded-2xl p-5 flex gap-4">
+                    <div class="text-green-500 flex-shrink-0 mt-0.5 text-xl">🔊</div>
+                    <div>
+                        <h3 class="font-bold text-gray-800 mb-1">Nghe &amp; lặp lại</h3>
+                        <p class="text-sm text-gray-500">Nhấn vào ký tự để nghe phát âm và lặp lại nhiều lần để ghi nhớ.</p>
+                    </div>
+                </div>
+                <div class="bg-purple-50 rounded-2xl p-5 flex gap-4">
+                    <div class="text-purple-500 flex-shrink-0 mt-0.5 text-xl">⌨️</div>
+                    <div>
+                        <h3 class="font-bold text-gray-800 mb-1">Luyện gõ Romaji</h3>
+                        <p class="text-sm text-gray-500">Dùng chế độ Luyện tập để gõ romaji và kiểm tra kiến thức mỗi ngày.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /.alpha-page -->
+
+@section Scripts {
+<script>
+// ══════════════════════════════════════════════════
+// DATA — giữ nguyên hoàn toàn
+// ══════════════════════════════════════════════════
+const HIRAGANA_ROWS = [
+    { label: 'Nguyên âm', chars: [
+        {char:'あ',rom:'a'},{char:'い',rom:'i'},{char:'う',rom:'u'},{char:'え',rom:'e'},{char:'お',rom:'o'}
+    ]},
+    { label: 'K', chars: [
+        {char:'か',rom:'ka'},{char:'き',rom:'ki'},{char:'く',rom:'ku'},{char:'け',rom:'ke'},{char:'こ',rom:'ko'}
+    ]},
+    { label: 'S', chars: [
+        {char:'さ',rom:'sa'},{char:'し',rom:'shi'},{char:'す',rom:'su'},{char:'せ',rom:'se'},{char:'そ',rom:'so'}
+    ]},
+    { label: 'T', chars: [
+        {char:'た',rom:'ta'},{char:'ち',rom:'chi'},{char:'つ',rom:'tsu'},{char:'て',rom:'te'},{char:'と',rom:'to'}
+    ]},
+    { label: 'N', chars: [
+        {char:'な',rom:'na'},{char:'に',rom:'ni'},{char:'ぬ',rom:'nu'},{char:'ね',rom:'ne'},{char:'の',rom:'no'}
+    ]},
+    { label: 'H', chars: [
+        {char:'は',rom:'ha'},{char:'ひ',rom:'hi'},{char:'ふ',rom:'fu'},{char:'へ',rom:'he'},{char:'ほ',rom:'ho'}
+    ]},
+    { label: 'M', chars: [
+        {char:'ま',rom:'ma'},{char:'み',rom:'mi'},{char:'む',rom:'mu'},{char:'め',rom:'me'},{char:'も',rom:'mo'}
+    ]},
+    { label: 'Y', chars: [
+        {char:'や',rom:'ya'},{char:'',rom:''},{char:'ゆ',rom:'yu'},{char:'',rom:''},{char:'よ',rom:'yo'}
+    ]},
+    { label: 'R', chars: [
+        {char:'ら',rom:'ra'},{char:'り',rom:'ri'},{char:'る',rom:'ru'},{char:'れ',rom:'re'},{char:'ろ',rom:'ro'}
+    ]},
+    { label: 'W / N', chars: [
+        {char:'わ',rom:'wa'},{char:'',rom:''},{char:'',rom:''},{char:'',rom:''},{char:'を',rom:'wo'},{char:'ん',rom:'n'}
+    ]},
+    { label: 'Dakuten (voiced)', chars: [
+        {char:'が',rom:'ga'},{char:'ぎ',rom:'gi'},{char:'ぐ',rom:'gu'},{char:'げ',rom:'ge'},{char:'ご',rom:'go'},
+        {char:'ざ',rom:'za'},{char:'じ',rom:'ji'},{char:'ず',rom:'zu'},{char:'ぜ',rom:'ze'},{char:'ぞ',rom:'zo'},
+        {char:'だ',rom:'da'},{char:'ぢ',rom:'di'},{char:'づ',rom:'du'},{char:'で',rom:'de'},{char:'ど',rom:'do'},
+        {char:'ば',rom:'ba'},{char:'び',rom:'bi'},{char:'ぶ',rom:'bu'},{char:'べ',rom:'be'},{char:'ぼ',rom:'bo'}
+    ]},
+    { label: 'Handakuten (p)', chars: [
+        {char:'ぱ',rom:'pa'},{char:'ぴ',rom:'pi'},{char:'ぷ',rom:'pu'},{char:'ぺ',rom:'pe'},{char:'ぽ',rom:'po'}
+    ]},
+    { label: 'Combo (きゃ...)', chars: [
+        {char:'きゃ',rom:'kya'},{char:'きゅ',rom:'kyu'},{char:'きょ',rom:'kyo'},
+        {char:'しゃ',rom:'sha'},{char:'しゅ',rom:'shu'},{char:'しょ',rom:'sho'},
+        {char:'ちゃ',rom:'cha'},{char:'ちゅ',rom:'chu'},{char:'ちょ',rom:'cho'},
+        {char:'にゃ',rom:'nya'},{char:'にゅ',rom:'nyu'},{char:'にょ',rom:'nyo'},
+        {char:'ひゃ',rom:'hya'},{char:'ひゅ',rom:'hyu'},{char:'ひょ',rom:'hyo'},
+        {char:'みゃ',rom:'mya'},{char:'みゅ',rom:'myu'},{char:'みょ',rom:'myo'},
+        {char:'りゃ',rom:'rya'},{char:'りゅ',rom:'ryu'},{char:'りょ',rom:'ryo'}
+    ]}
+];
+
+const KATAKANA_ROWS = [
+    { label: 'Nguyên âm', chars: [{char:'ア',rom:'a'},{char:'イ',rom:'i'},{char:'ウ',rom:'u'},{char:'エ',rom:'e'},{char:'オ',rom:'o'}]},
+    { label: 'K', chars: [{char:'カ',rom:'ka'},{char:'キ',rom:'ki'},{char:'ク',rom:'ku'},{char:'ケ',rom:'ke'},{char:'コ',rom:'ko'}]},
+    { label: 'S', chars: [{char:'サ',rom:'sa'},{char:'シ',rom:'shi'},{char:'ス',rom:'su'},{char:'セ',rom:'se'},{char:'ソ',rom:'so'}]},
+    { label: 'T', chars: [{char:'タ',rom:'ta'},{char:'チ',rom:'chi'},{char:'ツ',rom:'tsu'},{char:'テ',rom:'te'},{char:'ト',rom:'to'}]},
+    { label: 'N', chars: [{char:'ナ',rom:'na'},{char:'ニ',rom:'ni'},{char:'ヌ',rom:'nu'},{char:'ネ',rom:'ne'},{char:'ノ',rom:'no'}]},
+    { label: 'H', chars: [{char:'ハ',rom:'ha'},{char:'ヒ',rom:'hi'},{char:'フ',rom:'fu'},{char:'ヘ',rom:'he'},{char:'ホ',rom:'ho'}]},
+    { label: 'M', chars: [{char:'マ',rom:'ma'},{char:'ミ',rom:'mi'},{char:'ム',rom:'mu'},{char:'メ',rom:'me'},{char:'モ',rom:'mo'}]},
+    { label: 'Y', chars: [{char:'ヤ',rom:'ya'},{char:'',rom:''},{char:'ユ',rom:'yu'},{char:'',rom:''},{char:'ヨ',rom:'yo'}]},
+    { label: 'R', chars: [{char:'ラ',rom:'ra'},{char:'リ',rom:'ri'},{char:'ル',rom:'ru'},{char:'レ',rom:'re'},{char:'ロ',rom:'ro'}]},
+    { label: 'W / N', chars: [{char:'ワ',rom:'wa'},{char:'',rom:''},{char:'',rom:''},{char:'',rom:''},{char:'ヲ',rom:'wo'},{char:'ン',rom:'n'}]},
+    { label: 'Voiced', chars: [
+        {char:'ガ',rom:'ga'},{char:'ギ',rom:'gi'},{char:'グ',rom:'gu'},{char:'ゲ',rom:'ge'},{char:'ゴ',rom:'go'},
+        {char:'ザ',rom:'za'},{char:'ジ',rom:'ji'},{char:'ズ',rom:'zu'},{char:'ゼ',rom:'ze'},{char:'ゾ',rom:'zo'},
+        {char:'ダ',rom:'da'},{char:'ヂ',rom:'di'},{char:'ヅ',rom:'du'},{char:'デ',rom:'de'},{char:'ド',rom:'do'},
+        {char:'バ',rom:'ba'},{char:'ビ',rom:'bi'},{char:'ブ',rom:'bu'},{char:'ベ',rom:'be'},{char:'ボ',rom:'bo'}
+    ]},
+    { label: 'P', chars: [{char:'パ',rom:'pa'},{char:'ピ',rom:'pi'},{char:'プ',rom:'pu'},{char:'ペ',rom:'pe'},{char:'ポ',rom:'po'}]},
+];
+
+const KANJI_N5 = [
+    { label: 'Số đếm', chars: [
+        {char:'一',rom:'ichi',mean:'1'},{char:'二',rom:'ni',mean:'2'},{char:'三',rom:'san',mean:'3'},
+        {char:'四',rom:'shi/yon',mean:'4'},{char:'五',rom:'go',mean:'5'},{char:'六',rom:'roku',mean:'6'},
+        {char:'七',rom:'shichi',mean:'7'},{char:'八',rom:'hachi',mean:'8'},{char:'九',rom:'ku/kyuu',mean:'9'},
+        {char:'十',rom:'juu',mean:'10'},{char:'百',rom:'hyaku',mean:'100'},{char:'千',rom:'sen',mean:'1000'}
+    ]},
+    { label: 'Thời gian', chars: [
+        {char:'日',rom:'nichi/hi',mean:'ngày/mặt trời'},{char:'月',rom:'tsuki/gatsu',mean:'tháng/mặt trăng'},
+        {char:'年',rom:'nen/toshi',mean:'năm'},{char:'時',rom:'ji/toki',mean:'giờ'},
+        {char:'分',rom:'fun/bun',mean:'phút'},{char:'週',rom:'shuu',mean:'tuần'}
+    ]},
+    { label: 'Con người', chars: [
+        {char:'人',rom:'hito/jin',mean:'người'},{char:'男',rom:'otoko',mean:'đàn ông'},
+        {char:'女',rom:'onna',mean:'phụ nữ'},{char:'子',rom:'ko',mean:'đứa trẻ'},
+        {char:'先',rom:'saki/sen',mean:'trước'},{char:'生',rom:'sei/nama',mean:'sinh'}
+    ]},
+    { label: 'Thiên nhiên', chars: [
+        {char:'山',rom:'yama/san',mean:'núi'},{char:'川',rom:'kawa',mean:'sông'},
+        {char:'水',rom:'mizu',mean:'nước'},{char:'火',rom:'hi/ka',mean:'lửa'},
+        {char:'木',rom:'ki/moku',mean:'cây'},{char:'花',rom:'hana',mean:'hoa'},
+        {char:'空',rom:'sora/kuu',mean:'bầu trời'},{char:'雨',rom:'ame',mean:'mưa'}
+    ]},
+    { label: 'Phương hướng', chars: [
+        {char:'上',rom:'ue/kami',mean:'trên'},{char:'下',rom:'shita',mean:'dưới'},
+        {char:'中',rom:'naka/chuu',mean:'trong'},{char:'外',rom:'soto/gai',mean:'ngoài'},
+        {char:'左',rom:'hidari',mean:'trái'},{char:'右',rom:'migi',mean:'phải'},
+        {char:'前',rom:'mae/zen',mean:'trước'},{char:'後',rom:'ushiro/go',mean:'sau'}
+    ]},
+    { label: 'Hành động', chars: [
+        {char:'食',rom:'shoku/ta',mean:'ăn'},{char:'飲',rom:'in/no',mean:'uống'},
+        {char:'見',rom:'ken/mi',mean:'nhìn'},{char:'聞',rom:'bun/ki',mean:'nghe'},
+        {char:'話',rom:'hanashi/wa',mean:'nói'},{char:'書',rom:'sho/ka',mean:'viết'},
+        {char:'読',rom:'doku/yo',mean:'đọc'},{char:'行',rom:'kou/i',mean:'đi'}
+    ]}
+];
+
+// ── STATE ──────────────────────────────────────────────────────────
+let currentTab  = 'hiragana';
+let playedChars = new Set();
+
+// Practice state
+let pracScript   = 'hiragana';
+let showHint     = true;
+let pracQueue    = [];
+let pracIndex    = 0;
+let pracCorrect  = 0;
+let pracWrong    = 0;
+let pracSkipped  = 0;
+let pracAnswered = false;
+let missedChars  = [];
+
+// ── LEARN RENDER ───────────────────────────────────────────────────
+function renderGrid(rows, isKanji = false) {
+    const grid = document.getElementById('char-grid');
+    grid.innerHTML = '';
+    let total = 0;
+
+    rows.forEach(row => {
+        const validChars = row.chars.filter(c => c.char);
+        if (!validChars.length) return;
+        total += validChars.length;
+
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'mb-6';
+        rowDiv.innerHTML = `<div class="row-header"><span class="row-badge">${row.label}</span><div class="flex-1 h-px bg-gray-100"></div></div>`;
+
+        const cardGrid = document.createElement('div');
+        cardGrid.className = 'grid gap-2.5' + (isKanji
+            ? ' grid-cols-4 sm:grid-cols-6 lg:grid-cols-8'
+            : ' grid-cols-5 sm:grid-cols-8 lg:grid-cols-10');
+
+        row.chars.forEach(c => {
+            if (!c.char) {
+                cardGrid.appendChild(document.createElement('div'));
+                return;
+            }
+            const card = document.createElement('div');
+            card.className = 'char-card' + (isKanji ? ' kanji-card' : '');
+            card.dataset.char = c.char;
+            card.dataset.rom  = c.rom;
+            card.onclick = () => playChar(c.char, c.rom, card);
+
+            if (isKanji) {
+                card.innerHTML = `
+                    <div class="text-2xl jp-text font-bold text-gray-800 mb-1">${c.char}</div>
+                    <div class="text-xs font-mono font-semibold" style="color:#0891b2">${c.rom}</div>
+                    <div class="text-gray-400 text-xs mt-1 leading-tight">${c.mean}</div>
+                    <span class="level-badge">N5</span>`;
+            } else {
+                card.innerHTML = `
+                    <div class="text-3xl jp-text font-bold text-gray-800 mb-1">${c.char}</div>
+                    <div class="text-xs font-mono font-semibold" style="color:#0891b2">${c.rom}</div>`;
+            }
+            cardGrid.appendChild(card);
+        });
+
+        rowDiv.appendChild(cardGrid);
+        grid.appendChild(rowDiv);
+    });
+
+    document.getElementById('char-count').textContent = total + ' ký tự';
+}
+
+function switchTab(tab) {
+    currentTab = tab;
+    ['hiragana','katakana','kanji','practice'].forEach(t => {
+        document.getElementById('tab-'+t)?.classList.toggle('active', t === tab);
+    });
+
+    const isPractice = (tab === 'practice');
+    document.getElementById('learn-panel').classList.toggle('hidden', isPractice);
+    document.getElementById('learn-info').classList.toggle('hidden', isPractice);
+    document.getElementById('alpha-search').disabled = isPractice;
+    document.getElementById('practice-panel').classList.toggle('active', isPractice);
+
+    if (!isPractice) {
+        document.getElementById('alpha-search').value = '';
+        if (tab === 'hiragana')      renderGrid(HIRAGANA_ROWS);
+        else if (tab === 'katakana') renderGrid(KATAKANA_ROWS);
+        else                          renderGrid(KANJI_N5, true);
+        updatePlayedCount();
+    }
+}
+
+// ── PLAYBACK ────────────────────────────────────────────────────────
+function playChar(char, rom, card) {
+    if ('speechSynthesis' in window) {
+        const utt = new SpeechSynthesisUtterance(char);
+        utt.lang = 'ja-JP'; utt.rate = 0.75; utt.pitch = 1.1;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utt);
+    }
+    card.classList.add('playing');
+    setTimeout(() => card.classList.remove('playing'), 600);
+    playedChars.add(char);
+    updatePlayedCount();
+}
+
+function updatePlayedCount() {
+    const el = document.getElementById('played-count');
+    if (playedChars.size > 0) {
+        el.textContent = '✅ Đã nghe ' + playedChars.size + ' ký tự';
+    } else { el.textContent = ''; }
+}
+
+// ── SEARCH ──────────────────────────────────────────────────────────
+function filterChars(query) {
+    query = query.toLowerCase().trim();
+    document.querySelectorAll('.char-card').forEach(card => {
+        if (!query) { card.classList.remove('match','no-match'); return; }
+        const matches = card.dataset.char.includes(query) || card.dataset.rom.includes(query);
+        card.classList.toggle('match', matches);
+        card.classList.toggle('no-match', !matches);
+    });
+}
+
+// ══════════════════════════════════════════════════
+// PRACTICE ENGINE — giữ nguyên logic
+// ══════════════════════════════════════════════════
+function setPracScript(btn, script) {
+    pracScript = script;
+    document.querySelectorAll('[data-script]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+function toggleHint(btn) {
+    showHint = !showHint;
+    btn.classList.toggle('on', showHint);
+    btn.classList.toggle('off', !showHint);
+}
+
+function getAllChars(script) {
+    let all = [];
+    const addRows = (rows, isKanji) => {
+        rows.forEach(row => row.chars.filter(c => c.char && c.rom).forEach(c => {
+            all.push({ char: c.char, rom: c.rom, mean: c.mean || '', isKanji: !!isKanji });
+        }));
+    };
+    if (script === 'hiragana' || script === 'all') addRows(HIRAGANA_ROWS, false);
+    if (script === 'katakana' || script === 'all') addRows(KATAKANA_ROWS, false);
+    if (script === 'kanji'    || script === 'all') addRows(KANJI_N5, true);
+    return all;
+}
+
+function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function startPractice() {
+    const count = parseInt(document.getElementById('prac-count').value) || 20;
+    const pool  = shuffle(getAllChars(pracScript));
+    pracQueue   = pool.slice(0, Math.min(count, pool.length));
+    pracIndex   = 0;
+    pracCorrect = 0;
+    pracWrong   = 0;
+    pracSkipped = 0;
+    missedChars = [];
+    pracAnswered = false;
+
+    document.getElementById('prac-setup').classList.add('hidden');
+    document.getElementById('prac-result').classList.add('hidden');
+    document.getElementById('prac-quiz').classList.remove('hidden');
+    document.getElementById('prac-total').textContent = pracQueue.length;
+    showQuestion();
+}
+
+function showQuestion() {
+    if (pracIndex >= pracQueue.length) { showResult(); return; }
+
+    pracAnswered = false;
+    const q = pracQueue[pracIndex];
+
+    const box = document.getElementById('prac-char-box');
+    const inp = document.getElementById('prac-input');
+    const fb  = document.getElementById('prac-feedback');
+    box.classList.remove('correct-anim','wrong-anim');
+    inp.value = '';
+    inp.className = 'prac-input mb-4';
+    inp.disabled = false;
+    fb.innerHTML = '';
+
+    document.getElementById('prac-char').textContent = q.char;
+
+    const hintEl = document.getElementById('prac-hint');
+    if (q.isKanji && showHint && q.mean) {
+        hintEl.textContent = '📖 ' + q.mean;
+    } else {
+        hintEl.textContent = '';
+    }
+
+    document.getElementById('prac-current').textContent = pracIndex + 1;
+    document.getElementById('prac-correct').textContent = pracCorrect;
+    document.getElementById('prac-wrong').textContent   = pracWrong;
+    const pct = pracQueue.length ? Math.round(pracIndex / pracQueue.length * 100) : 0;
+    document.getElementById('prac-progress').style.width = pct + '%';
+
+    document.getElementById('prac-check-btn').textContent = 'Kiểm tra →';
+    document.getElementById('prac-skip-btn').textContent  = '⏭ Bỏ qua';
+    document.getElementById('prac-skip-btn').disabled     = false;
+
+    setTimeout(() => inp.focus(), 80);
+
+    const charEl = document.getElementById('prac-char');
+    charEl.style.animation = 'none';
+    charEl.offsetHeight;
+    charEl.style.animation = 'slideIn 0.3s ease';
+}
+
+function checkAnswer() {
+    if (pracAnswered) { nextQuestion(); return; }
+
+    const q     = pracQueue[pracIndex];
+    const inp   = document.getElementById('prac-input');
+    const given = inp.value.trim().toLowerCase();
+    if (!given) { inp.focus(); return; }
+
+    const validAnswers = q.rom.toLowerCase().split(/[\/,]/).map(s => s.trim());
+    const isCorrect    = validAnswers.some(v => v === given);
+
+    const box = document.getElementById('prac-char-box');
+    const fb  = document.getElementById('prac-feedback');
+
+    if (isCorrect) {
+        pracCorrect++;
+        inp.className = 'prac-input mb-4 correct';
+        box.classList.add('correct-anim');
+        fb.innerHTML  = `<span class="text-green-600 font-bold">✓ Chính xác!</span>`;
+        if ('speechSynthesis' in window) {
+            const utt = new SpeechSynthesisUtterance(q.char);
+            utt.lang = 'ja-JP'; utt.rate = 0.8;
+            speechSynthesis.cancel(); speechSynthesis.speak(utt);
+        }
+    } else {
+        pracWrong++;
+        inp.className = 'prac-input mb-4 wrong';
+        box.classList.add('wrong-anim');
+        fb.innerHTML  = `<span class="text-red-500 font-bold">✗ Sai —</span> <span class="font-mono font-bold" style="color:#0891b2">${q.rom}</span>`;
+        missedChars.push(q);
+    }
+
+    pracAnswered = true;
+    document.getElementById('prac-correct').textContent = pracCorrect;
+    document.getElementById('prac-wrong').textContent   = pracWrong;
+    document.getElementById('prac-check-btn').textContent = 'Tiếp theo →';
+    document.getElementById('prac-skip-btn').disabled   = true;
+}
+
+function skipQuestion() {
+    if (pracAnswered) return;
+    pracSkipped++;
+    missedChars.push(pracQueue[pracIndex]);
+    const fb = document.getElementById('prac-feedback');
+    fb.innerHTML = `<span class="text-gray-400">⏭ Đáp án: <span class="font-mono font-bold" style="color:#0891b2">${pracQueue[pracIndex].rom}</span></span>`;
+    pracAnswered = true;
+    document.getElementById('prac-check-btn').textContent = 'Tiếp theo →';
+    document.getElementById('prac-skip-btn').disabled = true;
+}
+
+function nextQuestion() {
+    pracIndex++;
+    showQuestion();
+}
+
+function handlePracKey(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        checkAnswer();
+    } else if (e.key === 'Tab') {
+        e.preventDefault();
+        skipQuestion();
+    }
+}
+
+function showResult() {
+    document.getElementById('prac-quiz').classList.add('hidden');
+    document.getElementById('prac-result').classList.remove('hidden');
+
+    const total  = pracQueue.length;
+    const pct    = total > 0 ? Math.round(pracCorrect / total * 100) : 0;
+    const passed = pct >= 70;
+
+    document.getElementById('res-emoji').textContent    = pct >= 90 ? '🏆' : pct >= 70 ? '🎉' : pct >= 50 ? '💪' : '📚';
+    document.getElementById('res-title').textContent    = pct >= 90 ? 'Xuất sắc!' : pct >= 70 ? 'Tốt lắm!' : pct >= 50 ? 'Cố gắng thêm!' : 'Hãy ôn tập thêm!';
+    document.getElementById('res-subtitle').textContent = `Bạn đã hoàn thành ${total} câu hỏi`;
+    document.getElementById('res-pct').textContent      = pct + '%';
+    document.getElementById('res-correct').textContent  = pracCorrect;
+    document.getElementById('res-wrong').textContent    = pracWrong;
+    document.getElementById('res-skip').textContent     = pracSkipped;
+
+    const circ   = 2 * Math.PI * 40;
+    const offset = circ - (pct / 100) * circ;
+    const circle = document.getElementById('res-circle');
+    circle.style.stroke = passed ? '#34d399' : '#fbbf24';
+    setTimeout(() => { circle.style.strokeDashoffset = offset.toFixed(1); }, 100);
+
+    if (missedChars.length) {
+        document.getElementById('res-missed-wrap').classList.remove('hidden');
+        document.getElementById('res-missed').innerHTML = missedChars.map(c => `
+            <div class="bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 text-center min-w-[56px]">
+                <div class="text-gray-800 text-lg jp-text font-bold">${c.char}</div>
+                <div class="text-xs font-mono font-semibold" style="color:#0891b2">${c.rom}</div>
+            </div>`).join('');
+    } else {
+        document.getElementById('res-missed-wrap').classList.add('hidden');
+    }
+}
+
+function exitPractice() {
+    document.getElementById('prac-quiz').classList.add('hidden');
+    document.getElementById('prac-result').classList.add('hidden');
+    document.getElementById('prac-setup').classList.remove('hidden');
+}
+
+// ── INIT ────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    switchTab('hiragana');
+    // Init toggle visual state
+    const btn = document.getElementById('hint-toggle');
+    if (btn) { btn.classList.add('on'); }
+});
+</script>
+}

@@ -1,0 +1,186 @@
+@{
+    ViewData["Title"] = "Đăng ký";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng ký - Fapanese</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .fap-input {
+            width: 100%;
+            background: #f9fafb;
+            border: 1.5px solid #e5e7eb;
+            color: #111827;
+            border-radius: 12px;
+            padding: 11px 16px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .fap-input:focus { border-color: #82DAE6; box-shadow: 0 0 0 3px rgba(130,218,230,0.18); background:#fff; }
+        .fap-input::placeholder { color: #9ca3af; }
+        .fap-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #82DAE6 0%, #0ea5e9 100%);
+            color: white;
+            font-weight: 700;
+            padding: 13px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 16px rgba(130,218,230,0.4);
+        }
+        .fap-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(130,218,230,0.5); }
+        .fap-btn:active { transform: translateY(0); }
+        .fap-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    </style>
+</head>
+<body style="background:linear-gradient(135deg,#e0f7fa 0%,#f0fdff 50%,#e8f5e9 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem">
+
+    <div class="fixed inset-0 overflow-hidden pointer-events-none" style="z-index:0">
+        <div style="position:absolute;top:10%;right:5%;width:300px;height:300px;background:rgba(130,218,230,0.2);border-radius:50%;filter:blur(60px)"></div>
+        <div style="position:absolute;bottom:10%;left:5%;width:250px;height:250px;background:rgba(14,165,233,0.15);border-radius:50%;filter:blur(60px)"></div>
+    </div>
+
+    <div style="position:relative;z-index:1;width:100%;max-width:440px">
+        <div style="background:#fff;border-radius:28px;padding:36px;box-shadow:0 20px 60px rgba(0,0,0,0.08);border:1.5px solid rgba(130,218,230,0.3)">
+
+            <!-- Logo -->
+            <div style="text-align:center;margin-bottom:24px">
+                <a href="/" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;margin-bottom:8px">
+                    <img src="/img/logo.png" alt="Fapanese" style="height:36px;width:auto" onerror="this.style.display='none'" />
+                    <span style="font-size:22px;font-weight:800;background:linear-gradient(135deg,#0891b2,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Fapanese</span>
+                </a>
+                <p style="color:#6b7280;font-size:14px;margin:0">Tạo tài khoản miễn phí 🚀</p>
+            </div>
+
+            <div id="reg-error" style="display:none;background:#fef2f2;border:1.5px solid #fecaca;color:#dc2626;border-radius:12px;padding:12px 16px;font-size:13px;margin-bottom:16px"></div>
+            <div id="reg-success" style="display:none;background:#f0fdf4;border:1.5px solid #bbf7d0;color:#16a34a;border-radius:12px;padding:12px 16px;font-size:13px;margin-bottom:16px"></div>
+
+            <form id="register-form" style="display:flex;flex-direction:column;gap:14px">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                    <div>
+                        <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:5px">Họ</label>
+                        <input id="firstName" type="text" placeholder="Nguyễn" class="fap-input" />
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:5px">Tên</label>
+                        <input id="lastName" type="text" placeholder="Văn A" class="fap-input" />
+                    </div>
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:5px">Email</label>
+                    <input id="email" type="email" required placeholder="example@gmail.com" class="fap-input" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:5px">Mật khẩu</label>
+                    <input id="password" type="password" required placeholder="Tối thiểu 6 ký tự" class="fap-input" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:5px">Xác nhận mật khẩu</label>
+                    <input id="confirm-password" type="password" required placeholder="Nhập lại mật khẩu" class="fap-input" />
+                </div>
+
+                <div style="display:flex;align-items:flex-start;gap:10px;margin-top:4px">
+                    <input type="checkbox" id="terms" required style="width:16px;height:16px;margin-top:2px;accent-color:#82DAE6;flex-shrink:0" />
+                    <label for="terms" style="font-size:13px;color:#6b7280;line-height:1.4">
+                        Tôi đồng ý với <a href="#" style="color:#0891b2;font-weight:600;text-decoration:none">Điều khoản sử dụng</a>
+                    </label>
+                </div>
+
+                <button type="submit" id="register-btn" class="fap-btn" style="margin-top:4px">Tạo tài khoản</button>
+            </form>
+
+            <div style="display:flex;align-items:center;gap:12px;margin:18px 0">
+                <div style="flex:1;height:1px;background:#e5e7eb"></div>
+                <span style="color:#9ca3af;font-size:12px">hoặc</span>
+                <div style="flex:1;height:1px;background:#e5e7eb"></div>
+            </div>
+
+            <p style="text-align:center;color:#6b7280;font-size:14px;margin:0">
+                Đã có tài khoản?
+                <a href="/auth/login" style="color:#0891b2;font-weight:700;text-decoration:none"> Đăng nhập</a>
+            </p>
+        </div>
+
+        <p style="text-align:center;color:#9ca3af;font-size:12px;margin-top:20px">
+            🔒 Dữ liệu của bạn được bảo mật an toàn
+        </p>
+    </div>
+
+    <script>
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('register-btn');
+            const errEl = document.getElementById('reg-error');
+            const successEl = document.getElementById('reg-success');
+            errEl.style.display = 'none';
+            successEl.style.display = 'none';
+
+            const pwd = document.getElementById('password').value;
+            const confirm = document.getElementById('confirm-password').value;
+            if (pwd !== confirm) {
+                errEl.textContent = 'Mật khẩu xác nhận không khớp';
+                errEl.style.display = 'block';
+                return;
+            }
+            if (pwd.length < 6) {
+                errEl.textContent = 'Mật khẩu phải có ít nhất 6 ký tự';
+                errEl.style.display = 'block';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Đang tạo tài khoản...';
+
+            try {
+                const res = await fetch('/api/users/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        Email: document.getElementById('email').value,
+                        Password: pwd,
+                        FirstName: document.getElementById('firstName').value,
+                        LastName: document.getElementById('lastName').value,
+                        Roles: ['STUDENT']
+                    })
+                });
+                const data = await res.json();
+
+                if (data.Code === 1000) {
+                    await fetch('/api/auth/send-otp', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ Email: document.getElementById('email').value })
+                    });
+                    successEl.textContent = 'Đăng ký thành công! Vui lòng kiểm tra email để xác thực.';
+                    successEl.style.display = 'block';
+                    setTimeout(() => {
+                        window.location.href = '/auth/verify-otp?email=' + encodeURIComponent(document.getElementById('email').value);
+                    }, 2000);
+                } else {
+                    errEl.textContent = data.Message || 'Đăng ký thất bại';
+                    errEl.style.display = 'block';
+                }
+            } catch (err) {
+                errEl.textContent = 'Lỗi kết nối. Vui lòng thử lại.';
+                errEl.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Tạo tài khoản';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+@{
+    ViewData["Title"] = "Fapanese — Học tiếng Nhật thông minh với AI";
+    ViewData["Description"] = "Nền tảng học tiếng Nhật hàng đầu Việt Nam — Flashcard, Speaking AI, Grammar";
+    ViewData["BodyClass"] = "page-home";
+    Layout = "_Layout";
+}
+
+@section Styles {
+<style>
+/* ── Hero full-bleed ─────────────────────────────────────────── */
+.hero-section {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 0;
+}
+/* Ảnh hero – giữ nguyên độ sáng, không overlay tối */
+.hero-section::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url('/images/hero.png') center 30% / cover no-repeat;
+    transform: scale(1.04);
+    transition: transform 8s ease-out;
+    z-index: 0;
+}
+.hero-section.loaded::before { transform: scale(1); }
+
+/* Hero content – centered */
+.hero-content {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Scroll reveal */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* Bento card */
+.bento-card {
+    border-radius: 20px;
+    border: 1.5px solid rgba(130,218,230,0.25);
+    background: white;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    overflow: hidden;
+}
+.bento-card:hover {
+    border-color: rgba(130,218,230,0.6);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(130,218,230,0.18);
+}
+
+/* Feature icon */
+.fi { width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0; }
+</style>
+}
+
+<!-- ════════ HERO ════════ -->
+<section class="hero-section" id="hero-wrap">
+</section>
+
+<!-- ════════ BENTO GRID ════════ -->
+<section class="py-20 px-6 reveal" style="background:#f0f4f8">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12">
+            <span class="inline-block px-4 py-1.5 rounded-full text-sm font-semibold mb-3"
+                  style="background:rgba(130,218,230,0.15);border:1px solid rgba(130,218,230,0.4);color:#0e7490">
+                🗂️ Tính năng
+            </span>
+            <h2 class="text-4xl font-extrabold text-gray-900 mb-2">Mọi thứ bạn cần</h2>
+            <p class="text-gray-400">Hệ sinh thái học tiếng Nhật toàn diện</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <a href="/courses" class="bento-card p-6 block group">
+                <div class="fi mb-4" style="background:#e0f9fb">📚</div>
+                <h3 class="text-gray-900 font-bold text-lg mb-1 group-hover:text-cyan-600 transition-colors">Khóa học</h3>
+                <p class="text-gray-400 text-sm">Lộ trình N5→N1 thiết kế bởi giảng viên FPT</p>
+                <div class="mt-4 text-cyan-500 text-sm font-semibold">Xem khóa học →</div>
+            </a>
+            <a href="/vocabulary" class="bento-card p-6 block group">
+                <div class="fi mb-4" style="background:#fef9e7">🗂️</div>
+                <h3 class="text-gray-900 font-bold text-lg mb-1 group-hover:text-amber-500 transition-colors">Flashcard từ vựng</h3>
+                <p class="text-gray-400 text-sm">Ghi nhớ nhanh với Flashcard 3D + AI tạo ví dụ câu</p>
+                <div class="mt-4 text-amber-500 text-sm font-semibold">Học ngay →</div>
+            </a>
+            <a href="/grammar" class="bento-card p-6 block group">
+                <div class="fi mb-4" style="background:#f3f0ff">📝</div>
+                <h3 class="text-gray-900 font-bold text-lg mb-1 group-hover:text-violet-600 transition-colors">Ngữ pháp</h3>
+                <p class="text-gray-400 text-sm">Giải thích chi tiết + AI hỗ trợ câu hỏi ngay lập tức</p>
+                <div class="mt-4 text-violet-500 text-sm font-semibold">Tìm hiểu →</div>
+            </a>
+            <a href="/alphabet" class="bento-card p-6 block sm:col-span-2 group"
+               style="background:linear-gradient(135deg,rgba(130,218,230,0.07),rgba(162,234,241,0.04))">
+                <div class="fi mb-4" style="background:#e0f9fb">🔤</div>
+                <h3 class="text-gray-900 font-bold text-xl mb-2 group-hover:text-cyan-600 transition-colors">Bảng chữ cái</h3>
+                <p class="text-gray-400 text-sm mb-3">Hiragana, Katakana và Kanji N5 với phát âm chuẩn — bấm để nghe trực tiếp.</p>
+                <span class="text-cyan-500 text-sm font-semibold">Học ngay →</span>
+            </a>
+            <a href="/overview" class="bento-card p-6 block group">
+                <div class="fi mb-4" style="background:#ecfdf5">🏆</div>
+                <h3 class="text-gray-900 font-bold text-lg mb-1 group-hover:text-emerald-600 transition-colors">Tổng ôn tập</h3>
+                <p class="text-gray-400 text-sm">Ôn luyện và thi thử giữa kỳ, cuối kỳ</p>
+                <div class="mt-4 text-emerald-500 text-sm font-semibold">Ôn tập →</div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ════════ FINAL BANNER ════════ -->
+<section class="reveal" style="padding:0">
+    <a href="https://www.facebook.com/profile.php?id=61581536161212" class="block relative overflow-hidden group cursor-pointer">
+        <img src="/images/finalbanner.jpg" alt="Fapanese — Bắt đầu học ngay"
+             class="w-full" style="display:block" />
+    </a>
+</section>
+
+@section Scripts {
+<script>
+// Hero zoom-in on load
+document.addEventListener('DOMContentLoaded', () => {
+    requestAnimationFrame(() => {
+        document.getElementById('hero-wrap')?.classList.add('loaded');
+    });
+});
+
+// Scroll reveal
+const _obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); _obs.unobserve(e.target); } });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => _obs.observe(el));
+</script>
+}

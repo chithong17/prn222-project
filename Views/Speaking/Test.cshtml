@@ -1,0 +1,874 @@
+@{
+    ViewData["Title"] = "Thi Speaking — Mô phỏng JLPT";
+    Layout = "_Layout";
+}
+
+@section Styles {
+<style>
+/* ─────────────────── FULL PAGE OVERRIDE ─────────────────── */
+body { background: #f0f4f8 !important; }
+.navbar-custom { background: rgba(255,255,255,0.95) !important; border-bottom: 1px solid #e5e7eb !important; }
+
+/* ─────────────────── PHASE SYSTEM ─────────────────── */
+.phase { display: none; }
+.phase.active { display: flex; }
+
+/* ─────────────────── STEP PROGRESS ─────────────────── */
+.step-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.step-circle {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700;
+    transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    border: 2px solid #e5e7eb;
+    background: #fff;
+    color: #9ca3af;
+    position: relative; z-index: 1;
+}
+.step-circle.done    { background: #10b981; border-color: #10b981; color: #fff; }
+.step-circle.active  { background: linear-gradient(135deg,#82DAE6,#0ea5e9); border-color: #0ea5e9; color: #0c2a34; box-shadow: 0 0 0 5px rgba(130,218,230,0.25); }
+.step-label { font-size: 11px; color: #9ca3af; font-weight: 500; white-space: nowrap; }
+.step-label.active { color: #0891b2; font-weight: 700; }
+.step-label.done   { color: #10b981; }
+.step-line { flex: 1; height: 2px; background: #e5e7eb; margin-top: -22px; transition: background 0.3s; }
+.step-line.done { background: #10b981; }
+
+/* ─────────────────── RECORDING PULSE ─────────────────── */
+@@keyframes rec-pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
+    50%      { box-shadow: 0 0 0 16px rgba(239,68,68,0); }
+}
+.btn-record-idle {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: #ef4444; border: 3px solid #fca5a5;
+    color: #fff; cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+}
+.btn-record-idle:hover { transform: scale(1.07); background: #dc2626; }
+.btn-record-recording {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: #dc2626; border: 3px solid #fca5a5;
+    color: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    animation: rec-pulse 1.1s infinite;
+}
+
+/* ─────────────────── WAVEFORM ─────────────────── */
+@@keyframes wave { 0%,100% { height:6px } 50% { height:24px } }
+.wave-bar {
+    width: 4px; border-radius: 4px; background: #ef4444;
+    animation: wave 0.8s ease-in-out infinite;
+}
+.wave-bar:nth-child(2) { animation-delay:.1s; background:#f87171; }
+.wave-bar:nth-child(3) { animation-delay:.2s; }
+.wave-bar:nth-child(4) { animation-delay:.3s; background:#f87171; }
+.wave-bar:nth-child(5) { animation-delay:.4s; }
+
+/* ─────────────────── PASSAGE ─────────────────── */
+.passage-text {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 1.25rem; line-height: 2.2;
+    letter-spacing: 0.05em; color: #111827;
+}
+
+/* ─────────────────── SCORE RING ─────────────────── */
+.score-ring {
+    stroke-dasharray: 251; stroke-dashoffset: 251;
+    transition: stroke-dashoffset 1.3s ease;
+    transform-origin: center; transform: rotate(-90deg);
+}
+
+/* ─────────────────── REVIEW CARD ─────────────────── */
+.review-card {
+    background: #fff; border: 1px solid #e5e7eb;
+    border-radius: 16px; padding: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.review-card .rc-header {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+}
+.review-card .rc-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+}
+audio { width: 100%; border-radius: 8px; margin-bottom: 10px; }
+audio::-webkit-media-controls-panel { background: #f9fafb; }
+
+/* ─────────────────── MAIN CARD ─────────────────── */
+.speaking-card {
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.1), 0 4px 16px rgba(0,0,0,0.06);
+    min-height: 580px;
+    display: flex; flex-direction: column;
+}
+
+/* ─────────────────── PART BADGE ─────────────────── */
+.part-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 14px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+}
+.badge-blue   { background: #eff6ff; color: #2563eb; }
+.badge-purple { background: #f5f3ff; color: #7c3aed; }
+.badge-orange { background: #fff7ed; color: #c2410c; }
+.badge-green  { background: #f0fdf4; color: #16a34a; }
+
+/* ─────────────────── TRANSCRIPT BOX ─────────────────── */
+.transcript-box {
+    background: #f9fafb; border: 1px solid #e5e7eb;
+    border-radius: 12px; padding: 14px 16px; min-height: 52px;
+    display: flex; align-items: center; justify-content: center;
+}
+
+/* ─────────────────── CONTROL BAR ─────────────────── */
+.control-bar {
+    border-top: 1px solid #f3f4f6;
+    padding: 20px 32px;
+    display: flex; align-items: center; gap: 16px;
+    background: #fafafa; border-radius: 0 0 24px 24px;
+}
+
+/* ─────────────────── BUTTONS ─────────────────── */
+.btn-primary {
+    background: linear-gradient(135deg,#82DAE6,#0ea5e9); color: #0c2a34; border: none;
+    padding: 12px 24px; border-radius: 12px;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-primary:hover  { filter: brightness(1.05); transform: translateY(-1px); }
+.btn-primary:active { transform: scale(0.97); }
+.btn-primary:disabled { opacity:0.5; cursor: not-allowed; transform: none; }
+.btn-ghost {
+    background: transparent; color: #6b7280; border: 1px solid #d1d5db;
+    padding: 10px 18px; border-radius: 10px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-ghost:hover { border-color: #82DAE6; color: #0891b2; background: #f0f9ff; }
+.btn-start {
+    background: linear-gradient(135deg,#82DAE6,#0ea5e9);
+    color: #0c2a34; border: none; padding: 16px 40px;
+    border-radius: 16px; font-size: 16px; font-weight: 800;
+    cursor: pointer; transition: all 0.25s;
+    box-shadow: 0 8px 24px rgba(130,218,230,0.4);
+    display: inline-flex; align-items: center; gap: 10px;
+}
+.btn-start:hover  { transform: translateY(-2px) scale(1.02); box-shadow: 0 12px 32px rgba(130,218,230,0.5); }
+.btn-start:active { transform: scale(0.97); }
+</style>
+}
+
+<div class="min-h-screen py-8 px-4" style="background:#f3f4f6">
+<div class="max-w-4xl mx-auto">
+
+    <!-- Back link -->
+    <a href="javascript:history.back()"
+       class="inline-flex items-center gap-2 text-gray-500 hover:text-gray-800 text-sm mb-6 transition-colors font-medium">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Quay lại
+    </a>
+
+    <!-- Step Progress -->
+    <div class="flex items-center mb-6 px-2" id="step-progress">
+        <!-- Step 1 -->
+        <div class="step-item">
+            <div class="step-circle pending" id="dot-passage">1</div>
+            <span class="step-label" id="lbl-passage">Đọc đoạn văn</span>
+        </div>
+        <div class="step-line" id="line-1"></div>
+        <!-- Step 2 -->
+        <div class="step-item">
+            <div class="step-circle pending" id="dot-picture">2</div>
+            <span class="step-label" id="lbl-picture">Mô tả tranh</span>
+        </div>
+        <div class="step-line" id="line-2"></div>
+        <!-- Step 3 -->
+        <div class="step-item">
+            <div class="step-circle pending" id="dot-q1">3</div>
+            <span class="step-label" id="lbl-q1">Câu hỏi 1</span>
+        </div>
+        <div class="step-line" id="line-3"></div>
+        <!-- Step 4 -->
+        <div class="step-item">
+            <div class="step-circle pending" id="dot-q2">4</div>
+            <span class="step-label" id="lbl-q2">Câu hỏi 2</span>
+        </div>
+    </div>
+
+    <!-- Main card -->
+    <div class="speaking-card">
+
+        <!-- ═══ IDLE ═══ -->
+        <div id="phase-idle" class="phase active flex-col items-center justify-center p-12 text-center flex-1">
+            <div class="w-24 h-24 rounded-3xl bg-indigo-50 border-2 border-indigo-100 flex items-center justify-center mb-8
+                        shadow-lg shadow-indigo-100"><svg width="48" height="48" fill="none" stroke="#6366f1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm0 15a7 7 0 0 0 7-7h-2a5 5 0 0 1-10 0H5a7 7 0 0 0 7 7zm-1 4v-2h2v2h3v2H8v-2h3z"/></svg></div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-3">Thi mô phỏng Speaking</h1>
+            <p class="text-gray-500 text-base max-w-md mb-8 leading-relaxed">
+                Bài thi gồm <strong class="text-gray-800">4 phần</strong>: Đọc đoạn văn, Mô tả tranh,
+                và 2 câu hỏi tự do. AI sẽ chấm điểm và cho nhận xét.
+            </p>
+            <div class="grid grid-cols-2 gap-3 max-w-sm mb-10">
+                <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4 text-sm text-blue-700 font-medium flex items-center gap-2">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg> Đọc đoạn văn
+                </div>
+                <div class="bg-purple-50 border border-purple-100 rounded-2xl p-4 text-sm text-purple-700 font-medium flex items-center gap-2">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg> Mô tả tranh
+                </div>
+                <div class="bg-orange-50 border border-orange-100 rounded-2xl p-4 text-sm text-orange-700 font-medium flex items-center gap-2">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Câu hỏi 1
+                </div>
+                <div class="bg-orange-50 border border-orange-100 rounded-2xl p-4 text-sm text-orange-700 font-medium flex items-center gap-2">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Câu hỏi 2
+                </div>
+            </div>
+            <div id="idle-error" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-2xl px-5 py-3 text-sm mb-5 max-w-sm"></div>
+            <button onclick="startTest()" id="btn-start" class="btn-start">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Bắt đầu thi
+            </button>
+        </div>
+
+        <!-- ═══ LOADING ═══ -->
+        <div id="phase-loading" class="phase flex-col items-center justify-center p-16 flex-1 text-center">
+            <div class="relative w-20 h-20 mb-6">
+                <div class="w-20 h-20 rounded-full border-4 border-gray-100"></div>
+                <div class="w-20 h-20 rounded-full border-4 border-t-transparent animate-spin absolute inset-0"
+                     style="border-color:#82DAE6;border-top-color:transparent"></div>
+            </div>
+            <p class="text-gray-700 font-semibold text-lg">Đang tải đề thi...</p>
+            <p class="text-gray-400 text-sm mt-2">AI đang chuẩn bị nội dung cho bạn</p>
+        </div>
+
+        <!-- ═══ PASSAGE ═══ -->
+        <div id="phase-passage" class="phase flex-col flex-1">
+            <div class="p-8 flex-1">
+                <div class="flex items-center gap-3 mb-5">
+                    <span class="part-badge badge-blue"><svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display:inline;vertical-align:middle"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg> Phần 1 / 4</span>
+                    <h2 class="text-xl font-bold text-gray-900">Đọc đoạn văn</h2>
+                </div>
+                <p class="text-gray-500 text-sm mb-5">
+                    Hãy đọc to đoạn văn tiếng Nhật bên dưới bằng giọng tự nhiên. Bấm nút ghi âm để bắt đầu.
+                </p>
+                <div class="bg-gray-50 border border-gray-200 rounded-2xl p-6 mb-5">
+                    <p class="passage-text" id="passage-text"></p>
+                    <div class="mt-5 pt-4 border-t border-gray-200 space-y-1">
+                        <p class="text-gray-400 text-sm italic" id="passage-romaji"></p>
+                        <p class="text-gray-500 text-sm" id="passage-meaning"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="control-bar">
+                <div id="rec-wrap-passage" class="flex items-center gap-4 flex-1">
+                    <button id="btn-rec-passage" class="btn-record-idle flex-shrink-0" onclick="toggleRecord('passage')">
+                        <svg id="ico-mic-passage" class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm0 15a7 7 0 0 0 7-7h-2a5 5 0 0 1-10 0H5a7 7 0 0 0 7 7zm-1 4v-2h2v2h3v2H8v-2h3z"/>
+                        </svg>
+                        <svg id="ico-stop-passage" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24">
+                            <rect x="6" y="6" width="12" height="12" rx="2"/>
+                        </svg>
+                    </button>
+                    <div id="wave-passage" class="hidden items-center gap-1 h-8">
+                        <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                        <div class="wave-bar"></div><div class="wave-bar"></div>
+                    </div>
+                    <div class="transcript-box flex-1" id="tr-passage">
+                        <p class="text-gray-400 text-sm">Chưa có transcript — bấm nút ghi âm để bắt đầu</p>
+                    </div>
+                </div>
+                <button id="btn-next-passage" class="btn-primary" onclick="setPhase('picture')" disabled>
+                    Tiếp theo
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- ═══ PICTURE ═══ -->
+        <div id="phase-picture" class="phase flex-col flex-1">
+            <div class="p-8 flex-1">
+                <div class="flex items-center gap-3 mb-5">
+                    <span class="part-badge badge-purple"><svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display:inline;vertical-align:middle"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg> Phần 2 / 4</span>
+                    <h2 class="text-xl font-bold text-gray-900">Mô tả tranh</h2>
+                </div>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-gray-100 rounded-2xl overflow-hidden border border-gray-200 flex items-center justify-center min-h-52">
+                        <img id="picture-img" src="" alt="" class="w-full h-full object-cover hidden"/>
+                        <div id="picture-placeholder" class="text-gray-400 text-center p-8">
+                            <div class="mb-3 flex justify-center"><svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div>
+                            <p class="text-sm">Đang tải hình ảnh...</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-4">
+                        <div class="bg-purple-50 border border-purple-100 rounded-2xl p-5">
+                            <p class="text-xs text-purple-500 font-semibold mb-2 uppercase tracking-wider">Câu hỏi từ AI</p>
+                            <p class="text-gray-900 font-semibold text-lg jp-text leading-relaxed" id="picture-question"></p>
+                            <p class="text-gray-500 text-sm mt-2" id="picture-question-meaning"></p>
+                        </div>
+                        <button onclick="replayQuestion('picture')" class="btn-ghost w-fit">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5L6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg> Nghe lại câu hỏi
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="control-bar">
+                <div class="flex items-center gap-4 flex-1">
+                    <button id="btn-rec-picture" class="btn-record-idle flex-shrink-0" onclick="toggleRecord('picture')">
+                        <svg id="ico-mic-picture" class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm0 15a7 7 0 0 0 7-7h-2a5 5 0 0 1-10 0H5a7 7 0 0 0 7 7zm-1 4v-2h2v2h3v2H8v-2h3z"/>
+                        </svg>
+                        <svg id="ico-stop-picture" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24">
+                            <rect x="6" y="6" width="12" height="12" rx="2"/>
+                        </svg>
+                    </button>
+                    <div id="wave-picture" class="hidden items-center gap-1 h-8">
+                        <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                        <div class="wave-bar"></div><div class="wave-bar"></div>
+                    </div>
+                    <div class="transcript-box flex-1" id="tr-picture">
+                        <p class="text-gray-400 text-sm">Chưa có transcript — bấm nút ghi âm để bắt đầu</p>
+                    </div>
+                </div>
+                <button id="btn-next-picture" class="btn-primary" onclick="showQuestion(1)" disabled>
+                    Tiếp theo
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- ═══ QUESTION ═══ -->
+        <div id="phase-question" class="phase flex-col flex-1">
+            <div class="p-8 flex-1">
+                <div class="flex items-center gap-3 mb-5">
+                    <span class="part-badge badge-orange" id="q-badge"><svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display:inline;vertical-align:middle"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Phần 3 / 4</span>
+                    <h2 class="text-xl font-bold text-gray-900">Trả lời câu hỏi</h2>
+                </div>
+                <div class="bg-orange-50 border border-orange-100 rounded-2xl p-7 text-center mb-5">
+                    <p class="text-xs text-orange-500 font-semibold uppercase tracking-wider mb-3">Câu hỏi từ AI</p>
+                    <p class="text-gray-900 jp-text text-2xl font-bold leading-relaxed mb-3" id="q-text"></p>
+                    <p class="text-gray-500 text-sm" id="q-meaning"></p>
+                    <button onclick="replayQuestion('current')" class="btn-ghost mt-4 mx-auto">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5L6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg> Nghe lại câu hỏi
+                    </button>
+                </div>
+            </div>
+            <div class="control-bar" id="ctrl-question">
+                <div class="flex items-center gap-4 flex-1">
+                    <button id="btn-rec-question" class="btn-record-idle flex-shrink-0" onclick="toggleRecord('question')">
+                        <svg id="ico-mic-question" class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm0 15a7 7 0 0 0 7-7h-2a5 5 0 0 1-10 0H5a7 7 0 0 0 7 7zm-1 4v-2h2v2h3v2H8v-2h3z"/>
+                        </svg>
+                        <svg id="ico-stop-question" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24">
+                            <rect x="6" y="6" width="12" height="12" rx="2"/>
+                        </svg>
+                    </button>
+                    <div id="wave-question" class="hidden items-center gap-1 h-8">
+                        <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                        <div class="wave-bar"></div><div class="wave-bar"></div>
+                    </div>
+                    <div class="transcript-box flex-1" id="tr-question">
+                        <p class="text-gray-400 text-sm">Chưa có transcript — bấm nút ghi âm để bắt đầu</p>
+                    </div>
+                </div>
+                <button id="btn-next-question" class="btn-primary" onclick="handleQuestionNext()" disabled>
+                    <span id="btn-next-question-label">Câu tiếp theo</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- ═══ GRADING ═══ -->
+        <div id="phase-grading" class="phase flex-col items-center justify-center p-16 flex-1 text-center">
+            <div class="relative w-24 h-24 mb-8">
+                <div class="w-24 h-24 rounded-full border-4 border-gray-100"></div>
+                <div class="w-24 h-24 rounded-full border-4 border-t-transparent animate-spin absolute inset-0"
+                     style="border-color:#82DAE6;border-top-color:transparent"></div>
+                <div class="absolute inset-0 flex items-center justify-center"><svg width="28" height="28" fill="none" stroke="#82DAE6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-3">AI đang chấm điểm...</h2>
+            <p class="text-gray-500 text-sm max-w-sm">Đang phân tích giọng nói và đánh giá từng phần của bài thi</p>
+            <div class="flex gap-2 justify-center mt-6">
+                <div class="w-2 h-2 rounded-full animate-bounce" style="background:#82DAE6;animation-delay:0s"></div>
+                <div class="w-2 h-2 rounded-full animate-bounce" style="background:#82DAE6;animation-delay:.15s"></div>
+                <div class="w-2 h-2 rounded-full animate-bounce" style="background:#82DAE6;animation-delay:.3s"></div>
+            </div>
+        </div>
+
+        <!-- ═══ REVIEW ═══ -->
+        <div id="phase-review" class="phase flex-col flex-1">
+            <div class="p-8 overflow-auto flex-1">
+                <!-- Header & score -->
+                <div class="text-center mb-8">
+                    <div style="display:flex;justify-content:center;margin-bottom:16px"><div style="width:64px;height:64px;border-radius:50%;background:#d1fae5;display:flex;align-items:center;justify-content:center"><svg width="32" height="32" fill="none" stroke="#059669" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div></div>
+                    <h2 class="text-3xl font-bold text-gray-900 mb-2">Hoàn thành bài thi!</h2>
+
+                    <!-- Score ring -->
+                    <div class="relative w-40 h-40 mx-auto my-6">
+                        <svg class="w-40 h-40" viewBox="0 0 90 90">
+                            <circle cx="45" cy="45" r="38" fill="none" stroke="#f3f4f6" stroke-width="8"/>
+                            <circle cx="45" cy="45" r="38" fill="none" stroke="#82DAE6" stroke-width="8"
+                                    stroke-linecap="round" class="score-ring" id="score-ring"/>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span class="text-4xl font-black text-gray-900" id="score-num">—</span>
+                            <span class="text-sm text-gray-400 font-medium">/10</span>
+                        </div>
+                    </div>
+
+                    <!-- Overall feedback -->
+                    <div class="bg-cyan-50 border border-cyan-100 rounded-2xl p-5 text-left max-w-2xl mx-auto">
+                        <p class="text-xs font-bold uppercase tracking-wider mb-2" style="color:#0891b2">Nhận xét tổng hợp từ AI</p>
+                        <p class="text-gray-700 text-sm leading-relaxed" id="review-overall"></p>
+                    </div>
+                </div>
+
+                <!-- Review cards -->
+                <div class="grid gap-4 max-w-2xl mx-auto" id="review-cards"></div>
+
+                <div class="text-center mt-8">
+                    <button onclick="resetTest()" class="btn-ghost"><svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Thi lại</button>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /speaking-card -->
+</div><!-- /max-w-4xl -->
+</div>
+
+@section Scripts {
+<script>
+// ─── PARAMS ───────────────────────────────────────────────────────
+const partId = (() => {
+    const p = new URLSearchParams(window.location.search);
+    return parseInt(p.get('partId')) || 0;
+})();
+
+// ─── STATE ────────────────────────────────────────────────────────
+let examData  = null;
+let speakings = [];
+let currentPhase = 'idle';
+let currentQNum  = 1; // 1 or 2
+
+const transcripts = { passage:'', picture:'', q1:'', q2:'' };
+const recordings  = { passage:null, picture:null, q1:null, q2:null };
+
+let mediaRecorder   = null;
+let audioChunks     = [];
+let isRecording     = false;
+let recordTarget    = null; // passage | picture | question
+
+// ─── STEP DOTS ────────────────────────────────────────────────────
+const STEPS = ['passage','picture','q1','q2'];
+const PHASE_STEP = {
+    passage: 0, picture: 1, 'question-q1': 2, 'question-q2': 3
+};
+
+function updateSteps(phase) {
+    const idx = PHASE_STEP[phase] ?? -1;
+    STEPS.forEach((key, i) => {
+        const dot = document.getElementById('dot-' + key);
+        const lbl = document.getElementById('lbl-' + key);
+        const line = document.getElementById('line-' + (i + 1));
+        if (!dot) return;
+        dot.classList.remove('done','active','pending');
+        lbl?.classList.remove('done','active');
+        if (i < idx) {
+            dot.classList.add('done'); dot.innerHTML = '<svg width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>';
+            lbl?.classList.add('done');
+            if (line) line.classList.add('done');
+        } else if (i === idx) {
+            dot.classList.add('active');
+            dot.textContent = i + 1;
+            lbl?.classList.add('active');
+        } else {
+            dot.classList.add('pending');
+            dot.textContent = i + 1;
+            if (line) line.classList.remove('done');
+        }
+    });
+}
+
+// ─── PHASE SWITCH ─────────────────────────────────────────────────
+function setPhase(name) {
+    document.querySelectorAll('.phase').forEach(el => el.classList.remove('active'));
+    const el = document.getElementById('phase-' + name);
+    if (el) el.classList.add('active');
+    currentPhase = name;
+    updateSteps(name);
+}
+
+// ─── START TEST ───────────────────────────────────────────────────
+async function startTest() {
+    const btn = document.getElementById('btn-start');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div> Đang tải...';
+
+    try {
+        setPhase('loading');
+        const examsData = await apiFetch('/api/speaking/exams/' + partId);
+        const exams = examsData?.Result || [];
+
+        if (!exams.length) {
+            showIdleError('Không tìm thấy đề thi cho phần này!');
+            return;
+        }
+        examData = exams[0];
+
+        const spData = await apiFetch('/api/speaking/' + examData.Id);
+        speakings = spData?.Result || [];
+
+        if (!speakings.length) {
+            showIdleError('Đề thi chưa có nội dung!');
+            return;
+        }
+
+        setupPassage();
+        setupPicture();
+        setupQuestions();
+        setPhase('passage');
+    } catch (e) {
+        console.error(e);
+        showIdleError('Lỗi tải đề thi. Vui lòng thử lại.');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Bắt đầu thi';
+    }
+}
+
+function showIdleError(msg) {
+    const el = document.getElementById('idle-error');
+    el.textContent = msg; el.classList.remove('hidden');
+    setPhase('idle');
+}
+
+// ─── SETUP CONTENT ────────────────────────────────────────────────
+function setupPassage() {
+    const p = speakings.find(s => s.Type === 'PASSAGE') || speakings[0];
+    if (!p) return;
+    document.getElementById('passage-text').textContent    = p.Passage       || '';
+    document.getElementById('passage-romaji').textContent  = p.PassageRomaji || '';
+    document.getElementById('passage-meaning').textContent = p.PassageMeaning|| '';
+}
+
+function setupPicture() {
+    const pic = speakings.find(s => s.Type === 'PICTURE') || speakings[1] || speakings[0];
+    if (!pic) return;
+    if (pic.ImgUrl) {
+        const img = document.getElementById('picture-img');
+        img.src = pic.ImgUrl; img.classList.remove('hidden');
+        document.getElementById('picture-placeholder').classList.add('hidden');
+    }
+    const q = pic.SpeakingQuestions?.[0];
+    document.getElementById('picture-question').textContent         = q?.Question       || pic.Description || '';
+    document.getElementById('picture-question-meaning').textContent = q?.QuestionMeaning || '';
+}
+
+function setupQuestions() {
+    const qItem = speakings.find(s => s.Type === 'QUESTION') || speakings[2] || speakings[0];
+    window._questionItem = qItem;
+}
+
+function showQuestion(num) {
+    currentQNum = num;
+    const q = window._questionItem?.SpeakingQuestions?.[num - 1];
+    document.getElementById('q-badge').innerHTML = num === 1 ? '<svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display:inline;vertical-align:middle"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Phần 3 / 4' : '<svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display:inline;vertical-align:middle"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Phần 4 / 4';
+    document.getElementById('q-text').textContent    = q?.Question       || '';
+    document.getElementById('q-meaning').textContent = q?.QuestionMeaning || '';
+    document.getElementById('btn-next-question-label').textContent =
+        num === 1 ? 'Câu hỏi 2' : 'Nộp bài & Chấm điểm';
+    // Reset recording UI for question phase
+    resetRecordUI('question');
+    document.getElementById('btn-next-question').disabled = true;
+
+    const stepPhase = num === 1 ? 'question-q1' : 'question-q2';
+    currentPhase = stepPhase;
+    document.querySelectorAll('.phase').forEach(el => el.classList.remove('active'));
+    document.getElementById('phase-question').classList.add('active');
+    updateSteps(stepPhase);
+
+    if (q?.Question) speakJP(q.Question);
+}
+
+function handleQuestionNext() {
+    if (currentQNum === 1) {
+        // Save q1 transcript, show q2
+        transcripts.q1 = transcripts._currentQ || '';
+        transcripts._currentQ = '';
+        recordings.q1 = recordings._currentQ || null;
+        showQuestion(2);
+    } else {
+        // Save q2 transcript, grade
+        transcripts.q2 = transcripts._currentQ || '';
+        recordings.q2 = recordings._currentQ || null;
+        gradeAll();
+    }
+}
+
+// ─── RECORDING ────────────────────────────────────────────────────
+async function toggleRecord(target) {
+    if (isRecording && recordTarget === target) {
+        await stopRecord(target);
+    } else {
+        await startRecord(target);
+    }
+}
+
+async function startRecord(target) {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream, { mimeType: getSupportedMimeType() });
+        audioChunks = [];
+        recordTarget = target;
+
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.start(100);
+        isRecording = true;
+
+        // UI
+        const btn = document.getElementById('btn-rec-' + target);
+        if (btn) { btn.className = 'btn-record-recording flex-shrink-0'; }
+        document.getElementById('ico-mic-' + target)?.classList.add('hidden');
+        document.getElementById('ico-stop-' + target)?.classList.remove('hidden');
+        document.getElementById('wave-' + target)?.classList.remove('hidden');
+        document.getElementById('wave-' + target)?.classList.add('flex');
+        setTranscriptEl(target, '<div class="flex items-center gap-2 text-red-500 text-sm"><div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>Đang ghi âm...</div>');
+    } catch (e) {
+        showToast('Không thể truy cập microphone: ' + e.message, 'error');
+    }
+}
+
+async function stopRecord(target) {
+    if (!mediaRecorder) return;
+    isRecording = false;
+
+    return new Promise(resolve => {
+        mediaRecorder.onstop = async () => {
+            const mimeType = getSupportedMimeType();
+            const blob = new Blob(audioChunks, { type: mimeType });
+            const audioUrl = URL.createObjectURL(blob);
+
+            // Reset UI
+            resetRecordUI(target);
+            setTranscriptEl(target, '<div class="flex items-center gap-2 text-blue-500 text-sm"><div class="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>Đang nhận dạng giọng nói...</div>');
+
+            // STT
+            let text = '';
+            try {
+                const fd = new FormData();
+                fd.append('audio', blob, 'rec.' + getExtension(mimeType));
+                const token = getToken();
+                const res = await fetch('/api/ai/transcribe', {
+                    method: 'POST',
+                    headers: token ? { 'Authorization': 'Bearer ' + token } : {},
+                    body: fd
+                });
+                const json = await res.json();
+                text = json?.result || '';
+            } catch { /* fallback browser STT */ }
+
+            if (!text && (window.SpeechRecognition || window.webkitSpeechRecognition)) {
+                text = await browserSTT();
+            }
+
+            // Save to correct transcript slot
+            if (target === 'passage') {
+                transcripts.passage = text;
+                recordings.passage  = audioUrl;
+                document.getElementById('btn-next-passage').disabled = false;
+            } else if (target === 'picture') {
+                transcripts.picture = text;
+                recordings.picture  = audioUrl;
+                document.getElementById('btn-next-picture').disabled = false;
+            } else if (target === 'question') {
+                // Store in temp slot (saved on next click)
+                transcripts._currentQ = text;
+                recordings._currentQ  = audioUrl;
+                document.getElementById('btn-next-question').disabled = false;
+            }
+
+            setTranscriptEl(target, text
+                ? `<p class="text-gray-700 text-sm italic jp-text">"${text}"</p>`
+                : '<p class="text-gray-400 text-sm">Không nhận dạng được giọng nói</p>');
+
+            mediaRecorder.stream?.getTracks().forEach(t => t.stop());
+            resolve();
+        };
+        mediaRecorder.stop();
+    });
+}
+
+function resetRecordUI(target) {
+    const btn = document.getElementById('btn-rec-' + target);
+    if (btn) btn.className = 'btn-record-idle flex-shrink-0';
+    document.getElementById('ico-mic-' + target)?.classList.remove('hidden');
+    document.getElementById('ico-stop-' + target)?.classList.add('hidden');
+    document.getElementById('wave-' + target)?.classList.add('hidden');
+    document.getElementById('wave-' + target)?.classList.remove('flex');
+}
+
+function setTranscriptEl(target, html) {
+    const el = document.getElementById('tr-' + target);
+    if (el) el.innerHTML = html;
+}
+
+function browserSTT() {
+    return new Promise(resolve => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { resolve(''); return; }
+        const sr = new SR();
+        sr.lang = 'ja-JP'; sr.interimResults = false;
+        sr.onresult = e => resolve(e.results[0]?.[0]?.transcript || '');
+        sr.onerror  = () => resolve('');
+        sr.start();
+        setTimeout(() => { try { sr.stop(); } catch {} }, 10000);
+    });
+}
+
+// ─── TTS ──────────────────────────────────────────────────────────
+function speakJP(text) {
+    if (!text || !('speechSynthesis' in window)) return;
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.lang = 'ja-JP'; utt.rate = 0.85;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(utt);
+}
+
+function replayQuestion(ctx) {
+    if (ctx === 'picture') {
+        const pic = speakings.find(s => s.Type === 'PICTURE') || speakings[1] || speakings[0];
+        speakJP(pic?.SpeakingQuestions?.[0]?.Question || '');
+    } else if (ctx === 'current') {
+        speakJP(document.getElementById('q-text').textContent);
+    }
+}
+
+// ─── GRADING ──────────────────────────────────────────────────────
+async function gradeAll() {
+    setPhase('grading');
+    const qItem = window._questionItem;
+    const q1    = qItem?.SpeakingQuestions?.[0];
+    const q2    = qItem?.SpeakingQuestions?.[1];
+    const pic   = speakings.find(s => s.Type === 'PICTURE') || speakings[1] || speakings[0];
+    const picQ  = pic?.SpeakingQuestions?.[0];
+
+    try {
+        const data = await apiFetch('/api/ai/full-grade-speaking', {
+            method: 'POST',
+            body: JSON.stringify({
+                PassageTranscript: transcripts.passage,
+                PictureQuestion:   picQ?.Question  || '',
+                PictureTranscript: transcripts.picture,
+                Question1Text:     q1?.Question    || '',
+                Q1Transcript:      transcripts.q1,
+                Question2Text:     q2?.Question    || '',
+                Q2Transcript:      transcripts.q2
+            })
+        });
+        showReview(data?.Result || data?.result);
+    } catch (e) {
+        console.error(e);
+        showReview({ overall: 'AI chấm điểm tạm không khả dụng.', score: 7.5 });
+    }
+}
+
+function showReview(fb) {
+    setPhase('review');
+
+    const score = parseFloat(fb?.Score || fb?.score || 7.5);
+    document.getElementById('score-num').textContent = score.toFixed(1);
+    document.getElementById('review-overall').textContent = fb?.Overall || fb?.overall || '—';
+
+    // Animate ring
+    const pct    = score / 10;
+    const offset = 251 * (1 - pct) * (38/40);
+    const color  = score >= 8 ? '#10b981' : score >= 6 ? '#82DAE6' : '#ef4444';
+    setTimeout(() => {
+        const ring = document.getElementById('score-ring');
+        ring.style.strokeDashoffset = 251 * (1 - pct);
+        ring.style.stroke = color;
+    }, 400);
+
+    const ICONS = {
+        passage: '<svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>',
+        picture: '<svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>',
+        question:'<svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+    };
+    const COLORS = {
+        passage: 'bg-blue-50 border-blue-100',
+        picture: 'bg-purple-50 border-purple-100',
+        question:'bg-orange-50 border-orange-100'
+    };
+
+    const parts = [
+        { title:'Phần 1 — Đọc đoạn văn', icon:ICONS.passage,  color:'blue',   key:'passage',  fb: fb?.Passage   || fb?.passage  },
+        { title:'Phần 2 — Mô tả tranh',  icon:ICONS.picture,  color:'purple', key:'picture',  fb: fb?.Picture   || fb?.picture  },
+        { title:'Câu hỏi 1',              icon:ICONS.question, color:'orange', key:'q1',       fb: fb?.Question1 || fb?.question1},
+        { title:'Câu hỏi 2',              icon:ICONS.question, color:'orange', key:'q2',       fb: fb?.Question2 || fb?.question2},
+    ];
+
+    document.getElementById('review-cards').innerHTML = parts.map(p => `
+    <div class="review-card">
+        <div class="rc-header">
+            <div class="rc-icon bg-cyan-50 border border-cyan-100" style="color:#0891b2">${p.icon}</div>
+            <span class="font-semibold text-gray-800">${p.title}</span>
+        </div>
+        ${recordings[p.key] ? `<audio controls src="${recordings[p.key]}" class="w-full mb-3"></audio>` : ''}
+        ${transcripts[p.key] ? `<p class="text-gray-500 text-sm italic mb-3 jp-text bg-cyan-50 border border-cyan-100 rounded-xl p-3">"${transcripts[p.key]}"</p>` : ''}
+        <div class="bg-cyan-50 border border-cyan-100 rounded-xl p-4">
+            <p class="text-xs font-bold mb-1" style="color:#0891b2">Nhận xét AI</p>
+            <p class="text-gray-700 text-sm leading-relaxed">${p.fb || 'Không có nhận xét.'}</p>
+        </div>
+    </div>`).join('');
+}
+
+// ─── RESET ────────────────────────────────────────────────────────
+function resetTest() {
+    Object.keys(transcripts).forEach(k => transcripts[k] = '');
+    Object.keys(recordings).forEach(k  => recordings[k]  = null);
+    examData = null; speakings = [];
+    window._questionItem = null;
+    transcripts._currentQ = ''; recordings._currentQ = null;
+    setPhase('idle');
+    document.getElementById('idle-error').classList.add('hidden');
+    STEPS.forEach((key, i) => {
+        const dot = document.getElementById('dot-' + key);
+        const lbl = document.getElementById('lbl-' + key);
+        if (dot) { dot.classList.remove('done','active'); dot.classList.add('pending'); dot.textContent = i+1; }
+        if (lbl) { lbl.classList.remove('done','active'); }
+        const line = document.getElementById('line-' + (i+1));
+        if (line) line.classList.remove('done');
+    });
+    // Reset next buttons
+    ['passage','picture','question'].forEach(t => {
+        const nb = document.getElementById('btn-next-' + t);
+        if (nb) nb.disabled = true;
+        resetRecordUI(t);
+        const tr = document.getElementById('tr-' + t);
+        if (tr) tr.innerHTML = '<p class="text-gray-400 text-sm">Chưa có transcript — bấm nút ghi âm để bắt đầu</p>';
+    });
+}
+
+// ─── UTILS ────────────────────────────────────────────────────────
+function getSupportedMimeType() {
+    const types = ['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'];
+    return types.find(t => MediaRecorder.isTypeSupported(t)) || 'audio/webm';
+}
+function getExtension(mime) {
+    if (mime.includes('webm')) return 'webm';
+    if (mime.includes('ogg'))  return 'ogg';
+    if (mime.includes('mp4'))  return 'mp4';
+    return 'webm';
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    if (!partId) {
+        document.getElementById('idle-error').textContent =
+            'Không tìm thấy ID bài thi. Vui lòng vào từ trang khóa học.';
+        document.getElementById('idle-error').classList.remove('hidden');
+    }
+});
+</script>
+}

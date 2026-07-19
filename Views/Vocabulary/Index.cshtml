@@ -1,0 +1,305 @@
+@{
+    ViewData["Title"] = "Học từ vựng tiếng Nhật";
+    ViewData["Description"] = "Học và ôn tập từ vựng tiếng Nhật theo bài học với Fapanese";
+    Layout = "_Layout";
+}
+
+@section Styles {
+<style>
+/* Selects */
+.fap-select {
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23374151' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 20px center;
+    background-repeat: no-repeat;
+    background-size: 16px 16px;
+    border: 1.5px solid #e5e7eb;
+    color: #374151;
+    border-radius: 12px;
+    padding: 10px 44px 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+    transition: all 0.2s;
+    min-width: 180px;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+.fap-select:focus { border-color: #82DAE6; box-shadow: 0 0 0 3px rgba(130,218,230,0.15); }
+.fap-select:disabled { opacity: 0.45; cursor: not-allowed; background-color: #f9fafb; }
+.fap-input {
+    background: #fff; border: 1.5px solid #e5e7eb; color: #374151;
+    border-radius: 12px; padding: 10px 16px 10px 40px;
+    font-size: 13px; font-weight: 600; outline: none; transition: all 0.2s;
+}
+.fap-input:focus { border-color: #82DAE6; box-shadow: 0 0 0 3px rgba(130,218,230,0.15); }
+
+/* Vocab card */
+.vocab-card {
+    background: #fff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 18px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+    overflow: hidden;
+}
+.vocab-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #82DAE6, #0ea5e9);
+    opacity: 0; transition: opacity 0.2s;
+}
+.vocab-card:hover {
+    border-color: #82DAE6;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(130,218,230,0.2);
+}
+.vocab-card:hover::before { opacity: 1; }
+.vocab-card.flipped { background: linear-gradient(135deg, #f0fdff, #e0f7fa); border-color: #82DAE6; }
+
+/* Spinner */
+.spin { animation: spinAnim 0.8s linear infinite; display: inline-block; }
+@@keyframes spinAnim { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+</style>
+}
+
+<!-- Hero -->
+<div class="bg-white border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-1 h-8 rounded-full" style="background:#82DAE6"></div>
+                    <span class="text-sm font-semibold tracking-widest uppercase" style="color:#0891b2">Từ vựng</span>
+                </div>
+                <h1 class="text-3xl md:text-4xl font-black text-gray-900 leading-tight">Từ vựng tiếng Nhật</h1>
+                <p class="text-gray-500 mt-2 text-sm">Học và ôn tập từ vựng theo bài học</p>
+            </div>
+            <a href="/vocabulary/practice"
+               class="inline-flex items-center gap-2 text-white font-bold px-5 py-3 rounded-2xl text-sm transition-all shadow-lg hover:-translate-y-0.5"
+               style="background:linear-gradient(135deg,#82DAE6,#0ea5e9);box-shadow:0 4px 16px rgba(130,218,230,0.4)">
+                ⚡ Luyện tập Flashcard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Filter bar -->
+    <div class="bg-white border border-gray-200 rounded-2xl p-5 mb-7 shadow-sm">
+        <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-4">Chọn nội dung</p>
+        <div class="flex flex-wrap gap-4 items-end">
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1.5">Khóa học</label>
+                <select id="course-select" onchange="onCourseChange(this.value)" class="fap-select">
+                    <option value="">-- Chọn khóa học --</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1.5">Bài học</label>
+                <select id="lesson-select" onchange="onLessonChange(this.value)" disabled class="fap-select">
+                    <option value="">-- Chọn bài học --</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1.5">Phần bài học</label>
+                <select id="lesson-part-select" onchange="loadVocab(this.value)" disabled class="fap-select">
+                    <option value="">-- Chọn phần --</option>
+                </select>
+            </div>
+            <div class="ml-auto relative">
+                <label class="block text-xs font-semibold text-gray-500 mb-1.5">Tìm kiếm</label>
+                <div class="relative">
+                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
+                    </svg>
+                    <input id="search-vocab" type="text" placeholder="Tìm từ..." oninput="filterVocab(this.value)" class="fap-input w-52" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vocab Grid -->
+    <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div class="col-span-4 text-center py-24">
+            <div class="w-16 h-16 bg-gray-50 border border-gray-200 rounded-3xl flex items-center justify-center text-3xl mx-auto mb-4">📖</div>
+            <h3 class="text-lg font-bold text-gray-700 mb-1">Chọn khóa học và bài học</h3>
+            <p class="text-gray-400 text-sm">Chọn ở menu trên để xem từ vựng</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let allVocab = [];
+        const FAVORITES_KEY = 'fapanese_favorites';
+
+        async function loadCourses() {
+            const data = await apiFetch('/api/courses');
+            const courses = data?.Result || [];
+            const sel = document.getElementById('course-select');
+            courses.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.Id;
+                opt.textContent = c.CourseName || c.CourseCode;
+                sel.appendChild(opt);
+            });
+        }
+
+        async function onCourseChange(courseId, autoFirstLesson = false) {
+            const lessonSel = document.getElementById('lesson-select');
+            const partSel = document.getElementById('lesson-part-select');
+            lessonSel.innerHTML = '<option value="">-- Chọn bài học --</option>';
+            partSel.innerHTML = '<option value="">-- Chọn phần --</option>';
+            partSel.disabled = true;
+            allVocab = [];
+            renderVocab([]);
+            if (!courseId) { lessonSel.disabled = true; return; }
+            const data = await apiFetch(`/api/lessons/course/${courseId}`);
+            const lessons = data?.Result || [];
+            lessons.forEach(l => {
+                const opt = document.createElement('option');
+                opt.value = l.Id;
+                opt.textContent = l.LessonTitle || `Bài ${l.Id}`;
+                lessonSel.appendChild(opt);
+            });
+            lessonSel.disabled = false;
+            if (autoFirstLesson && lessons.length) {
+                lessonSel.value = lessons[0].Id;
+                await onLessonChange(lessons[0].Id, true);
+            }
+        }
+
+        async function onLessonChange(lessonId, autoFirstPart = false) {
+            const partSel = document.getElementById('lesson-part-select');
+            partSel.innerHTML = '<option value="">-- Chọn phần từ vựng --</option>';
+            allVocab = [];
+            renderVocab([]);
+            if (!lessonId) { partSel.disabled = true; return; }
+            const data = await apiFetch(`/api/lesson-parts/lesson/${lessonId}`);
+            const parts = (data?.Result || []).filter(p => p.Type === 'VOCABULARY');
+            parts.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.Id;
+                opt.textContent = p.Title || `Phần ${p.Id}`;
+                partSel.appendChild(opt);
+            });
+            partSel.disabled = parts.length === 0;
+            if (parts.length && (autoFirstPart || parts.length === 1)) {
+                partSel.value = parts[0].Id;
+                loadVocab(parts[0].Id);
+            }
+        }
+
+        async function loadVocab(lessonPartId) {
+            if (!lessonPartId) return;
+            const el = document.getElementById('vocab-grid');
+            el.innerHTML = `<div class="col-span-4 text-center py-14"><span class="spin text-3xl">⏳</span><p class="mt-3 text-gray-400 text-sm">Đang tải từ vựng...</p></div>`;
+            const data = await apiFetch(`/api/vocabularies/lesson-part/${lessonPartId}`);
+            allVocab = data?.Result || [];
+            renderVocab(allVocab);
+        }
+
+        function renderVocab(vocab) {
+            const el = document.getElementById('vocab-grid');
+            if (!vocab.length) {
+                el.innerHTML = `<div class="col-span-4 text-center py-24">
+                    <div class="w-16 h-16 bg-gray-50 border border-gray-200 rounded-3xl flex items-center justify-center text-3xl mx-auto mb-4">📖</div>
+                    <h3 class="text-lg font-bold text-gray-700 mb-1">Chọn khóa học và bài học</h3>
+                    <p class="text-gray-400 text-sm">Chọn ở menu trên để xem từ vựng</p>
+                </div>`;
+                return;
+            }
+            let favs = [];
+            try { favs = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]'); } catch { }
+            el.innerHTML = vocab.map(v => {
+                const isFav = favs.some(f => String(f.Id) === String(v.Id));
+                return `
+            <div class="vocab-card" onclick="flipCard(this)">
+                <div class="flex justify-between items-start mb-3">
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full" style="background:rgba(130,218,230,0.15);color:#0891b2">${v.WordType || 'Từ vựng'}</span>
+                    <div class="flex gap-2">
+                        <button onclick="event.stopPropagation(); speakVocab('${(v.WordKana || '').replace(/'/g, '&apos;')}')"
+                                class="w-7 h-7 flex items-center justify-center rounded-full transition-all hover:bg-cyan-50"
+                                style="color:#82DAE6" title="Phát âm">🔊</button>
+                        <button onclick="event.stopPropagation(); toggleFavorite(${JSON.stringify(v).replace(/"/g, '&quot;')})"
+                                class="w-7 h-7 flex items-center justify-center rounded-full transition-all hover:bg-red-50 text-lg ${isFav ? 'text-red-400' : 'text-gray-300'}"
+                                title="Yêu thích">♥</button>
+                    </div>
+                </div>
+                <div class="front">
+                    <div class="text-2xl font-black text-gray-900 mb-1 jp-text">${v.WordKana || '---'}</div>
+                    ${v.WordKanji ? `<div class="text-base text-purple-600 font-semibold">${v.WordKanji}</div>` : ''}
+                    ${v.Romaji ? `<div class="text-xs text-gray-400 italic mt-1">${v.Romaji}</div>` : ''}
+                    <div class="mt-4 text-xs text-gray-400 flex items-center gap-1">
+                        <span>👆</span> Nhấn để xem nghĩa
+                    </div>
+                </div>
+                <div class="back hidden mt-1">
+                    <div class="text-lg font-bold" style="color:#0891b2">${v.Meaning || '---'}</div>
+                    ${v.WordKana ? `<div class="text-gray-500 text-sm mt-1 jp-text">${v.WordKana}</div>` : ''}
+                </div>
+            </div>`;
+            }).join('');
+        }
+
+        function flipCard(card) {
+            const front = card.querySelector('.front');
+            const back = card.querySelector('.back');
+            front.classList.toggle('hidden');
+            back.classList.toggle('hidden');
+            card.classList.toggle('flipped');
+        }
+
+        function speakVocab(word) {
+            if ('speechSynthesis' in window) {
+                const utt = new SpeechSynthesisUtterance(word);
+                utt.lang = 'ja-JP'; utt.rate = 0.8;
+                speechSynthesis.cancel();
+                speechSynthesis.speak(utt);
+            }
+        }
+
+        function toggleFavorite(vocab) {
+            let favs = [];
+            try { favs = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]'); } catch { }
+            const idx = favs.findIndex(f => String(f.Id) === String(vocab.Id));
+            if (idx > -1) { favs.splice(idx, 1); showToast('Đã xóa khỏi yêu thích'); }
+            else { favs.push(vocab); showToast('Đã thêm vào yêu thích ♥️'); }
+            localStorage.setItem(FAVORITES_KEY, JSON.stringify(favs));
+            filterVocab(document.getElementById('search-vocab').value);
+        }
+
+        function filterVocab(q) {
+            const f = q.toLowerCase();
+            renderVocab(allVocab.filter(v =>
+                (v.WordKana || '').toLowerCase().includes(f) ||
+                (v.WordKanji || '').toLowerCase().includes(f) ||
+                (v.Meaning || '').toLowerCase().includes(f)
+            ));
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadCourses();
+            const urlParams = new URLSearchParams(window.location.search);
+            const lpId = urlParams.get('lessonPartId');
+            if (lpId) {
+                document.getElementById('lesson-part-select').innerHTML = `<option value="${lpId}" selected>Phần bài học #${lpId}</option>`;
+                document.getElementById('lesson-part-select').disabled = false;
+                loadVocab(lpId);
+            } else {
+                const courseSel = document.getElementById('course-select');
+                const firstCourseId = courseSel.querySelector('option[value]:not([value=""])')?.value;
+                if (firstCourseId) {
+                    courseSel.value = firstCourseId;
+                    await onCourseChange(firstCourseId, true);
+                }
+            }
+        });
+    </script>
+}

@@ -1,0 +1,183 @@
+@{
+    ViewData["Title"] = "Quản lý Sinh viên";
+    Layout = "_Layout";
+}
+
+@section Styles {
+<style>
+.admin-page { background: #f0f4f8; min-height: calc(100vh - 64px); }
+.f-input {
+    width: 100%; background: #f9fafb;
+    border: 1.5px solid #e5e7eb; border-radius: 10px;
+    padding: 10px 13px; color: #111827; font-size: 0.875rem; outline: none;
+    transition: border-color 0.2s;
+}
+.f-input:focus { border-color: #82DAE6; background: #fff; box-shadow: 0 0 0 3px rgba(130,218,230,0.12); }
+.f-label { font-size: 0.75rem; font-weight: 600; color: #6b7280; margin-bottom: 5px; display: block; }
+</style>
+}
+
+<div class="admin-page px-4 sm:px-6 lg:px-8 py-10">
+<div class="max-w-7xl mx-auto">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Quản lý Sinh viên 👨‍🎓</h1>
+            <p class="text-gray-500 mt-1 text-sm">Tạo và quản lý tài khoản sinh viên</p>
+        </div>
+        <button onclick="showCreateModal()"
+                class="text-white font-semibold px-5 py-2.5 rounded-xl transition-all hover:scale-[1.02] text-sm flex items-center gap-2"
+                style="background:linear-gradient(135deg,#82DAE6,#0ea5e9);box-shadow:0 4px 14px rgba(130,218,230,0.4)">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Thêm sinh viên
+        </button>
+    </div>
+
+    <!-- Search -->
+    <div class="mb-5 relative max-w-sm">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
+        </svg>
+        <input id="search-input" type="text" placeholder="Tìm kiếm sinh viên..."
+               oninput="filterStudents(this.value)"
+               class="f-input pl-10"/>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full" style="border-collapse:collapse;font-size:0.875rem">
+                <thead>
+                    <tr style="border-bottom:1.5px solid #f1f5f9">
+                        <th class="text-left px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Sinh viên</th>
+                        <th class="text-left px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Mã SV</th>
+                        <th class="text-left px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Lớp học</th>
+                        <th class="text-right px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody id="students-tbody">
+                    <tr><td colspan="4" class="text-center py-12">
+                        <div class="w-6 h-6 border-2 border-t-transparent rounded-full animate-spin mx-auto mb-2" style="border-color:#82DAE6;border-top-color:transparent"></div>
+                        <p class="text-gray-400 text-sm">Đang tải...</p>
+                    </td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- Create Modal -->
+<div id="create-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white border border-gray-200 rounded-2xl p-6 w-full max-w-md shadow-2xl">
+        <div class="flex items-center justify-between mb-5">
+            <h3 class="text-lg font-bold text-gray-900">Thêm sinh viên mới</h3>
+            <button onclick="hideCreateModal()" class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <label class="f-label">Email <span class="text-red-500">*</span></label>
+                <input id="inp-email" type="email" placeholder="student@example.com" class="f-input"/>
+            </div>
+            <div>
+                <label class="f-label">Họ tên <span class="text-red-500">*</span></label>
+                <input id="inp-fullname" type="text" placeholder="Nguyễn Văn A" class="f-input"/>
+            </div>
+            <div>
+                <label class="f-label">Mã sinh viên</label>
+                <input id="inp-code" type="text" placeholder="VD: 21010001" class="f-input"/>
+            </div>
+        </div>
+        <div id="create-result" class="hidden mt-3 p-3 rounded-xl text-sm"></div>
+        <div class="flex gap-3 mt-6">
+            <button onclick="hideCreateModal()" class="flex-1 border border-gray-200 text-gray-500 hover:bg-gray-50 py-2.5 rounded-xl text-sm">Hủy</button>
+            <button onclick="createStudent()"
+                    class="flex-1 text-white py-2.5 rounded-xl text-sm font-semibold"
+                    style="background:linear-gradient(135deg,#82DAE6,#0ea5e9)">Tạo tài khoản</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+let allStudents = [];
+
+async function loadStudents() {
+    const data = await apiFetch('/api/students');
+    allStudents = data?.Result || [];
+    renderStudents(allStudents);
+}
+
+function renderStudents(students) {
+    const tbody = document.getElementById('students-tbody');
+    if (!students.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center py-14">
+            <div class="w-14 h-14 bg-gray-50 border border-gray-200 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-3">👨‍🎓</div>
+            <p class="text-gray-600 font-semibold">Chưa có sinh viên</p>
+        </td></tr>`;
+        return;
+    }
+    tbody.innerHTML = students.map(s => `
+        <tr style="border-bottom:1px solid #f8fafc" onmouseover="this.style.background='rgba(130,218,230,0.04)'" onmouseout="this.style.background=''">
+            <td class="px-5 py-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0"
+                         style="background:linear-gradient(135deg,#82DAE6,#0ea5e9)">${s.Email?.[0]?.toUpperCase() || '?'}</div>
+                    <div>
+                        <div class="text-gray-900 font-semibold text-sm">${s.FullName || '---'}</div>
+                        <div class="text-gray-400 text-xs">${s.Email}</div>
+                    </div>
+                </div>
+            </td>
+            <td class="px-5 py-4">
+                <span class="bg-gray-100 text-gray-600 text-xs px-2.5 py-1 rounded-full font-mono">${s.StudentCode || '---'}</span>
+            </td>
+            <td class="px-5 py-4"><span class="text-gray-500 text-sm">${(s.Classes||[]).length} lớp</span></td>
+            <td class="px-5 py-4 text-right">
+                <button onclick="deleteStudent('${s.Id}')"
+                        class="text-xs bg-red-50 text-red-500 hover:bg-red-100 border border-red-100 px-3 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1">
+                    <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg> Xóa
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function filterStudents(q) {
+    const f = q.toLowerCase();
+    renderStudents(allStudents.filter(s => (s.FullName||'').toLowerCase().includes(f) || (s.Email||'').toLowerCase().includes(f) || (s.StudentCode||'').toLowerCase().includes(f)));
+}
+
+function showCreateModal() { document.getElementById('create-modal').classList.remove('hidden'); document.getElementById('create-result').classList.add('hidden'); }
+function hideCreateModal() { document.getElementById('create-modal').classList.add('hidden'); }
+
+async function createStudent() {
+    const body = { Email: document.getElementById('inp-email').value, FullName: document.getElementById('inp-fullname').value, StudentCode: document.getElementById('inp-code').value };
+    if (!body.Email || !body.FullName) { showToast('Vui lòng điền email và họ tên', 'error'); return; }
+    const data = await apiFetch('/api/students', { method: 'POST', body: JSON.stringify(body) });
+    const resultEl = document.getElementById('create-result');
+    if (data?.Code === 1000) {
+        const r = data.Result;
+        resultEl.className = 'mt-3 p-3 rounded-xl text-sm bg-green-50 text-green-700 border border-green-200';
+        resultEl.innerHTML = `Tạo thành công!<br/>Mật khẩu tạm: <strong>${r?.TemporaryPassword || '---'}</strong>`;
+        resultEl.classList.remove('hidden');
+        loadStudents();
+    } else {
+        resultEl.className = 'mt-3 p-3 rounded-xl text-sm bg-red-50 text-red-600 border border-red-200';
+        resultEl.textContent = data?.Message || 'Lỗi tạo tài khoản';
+        resultEl.classList.remove('hidden');
+    }
+}
+
+async function deleteStudent(id) {
+    const ok = await showConfirm('Xóa sinh viên?', 'Tài khoản sinh viên này sẽ bị xóa khỏi hệ thống.', 'danger');
+    if (!ok) return;
+    const data = await apiFetch(`/api/students/${id}`, { method: 'DELETE' });
+    if (data?.Code === 1000) { showToast('Đã xóa sinh viên'); loadStudents(); }
+    else showToast(data?.Message || 'Lỗi', 'error');
+}
+
+document.addEventListener('DOMContentLoaded', loadStudents);
+</script>
+}

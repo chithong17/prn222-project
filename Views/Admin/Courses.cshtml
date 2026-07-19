@@ -1,0 +1,361 @@
+@{
+    ViewData["Title"] = "Quản lý Khóa học";
+    Layout = "_Layout";
+}
+
+@section Styles {
+<style>
+.admin-page { background: #f0f4f8; min-height: calc(100vh - 64px); }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.data-table thead th {
+    position: sticky; top: 0; z-index: 10;
+    background: #fff;
+    padding: 12px 16px; font-size: 0.72rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    color: #9ca3af; border-bottom: 1.5px solid #f1f5f9;
+}
+.data-table tbody tr { border-bottom: 1px solid #f8fafc; transition: background 0.15s; }
+.data-table tbody tr:hover { background: rgba(130,218,230,0.04); }
+.data-table tbody td { padding: 12px 16px; vertical-align: middle; }
+.data-table tbody tr:last-child { border-bottom: none; }
+
+.thumb-wrap {
+    width: 64px; height: 40px; border-radius: 8px;
+    overflow: hidden; background: #f1f5f9;
+    border: 1px solid #e5e7eb;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 18px;
+}
+.thumb-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+.badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 600; }
+.badge-cyan  { background: rgba(130,218,230,0.15); color: #0891b2; border: 1px solid rgba(130,218,230,0.3); }
+.badge-green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+.badge-amber { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+
+.btn-icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 7px; transition: all 0.15s; cursor: pointer; border: none; }
+.btn-edit { background: #eff6ff; color: #3b82f6; }
+.btn-edit:hover { background: #dbeafe; }
+.btn-del  { background: #fef2f2; color: #ef4444; }
+.btn-del:hover  { background: #fee2e2; }
+
+.f-input {
+    width: 100%; background: #f9fafb;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 10px; padding: 10px 13px;
+    color: #111827; font-size: 0.875rem; outline: none;
+    transition: border-color 0.2s;
+}
+.f-input:focus { border-color: #82DAE6; background: #fff; box-shadow: 0 0 0 3px rgba(130,218,230,0.12); }
+.f-label { font-size: 0.72rem; font-weight: 600; color: #6b7280; margin-bottom: 5px; display: block; }
+</style>
+}
+
+<div class="admin-page px-4 sm:px-6 lg:px-8 py-8">
+<div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-7">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+                <span>📚</span> Quản lý Khóa học
+            </h1>
+            <p class="text-gray-500 mt-1 text-sm">Tạo và quản lý các khóa học tiếng Nhật</p>
+        </div>
+        <button onclick="showCreateModal()"
+                class="inline-flex items-center gap-2 text-white font-semibold px-5 py-2.5 rounded-xl transition-all hover:scale-[1.02] text-sm"
+                style="background:linear-gradient(135deg,#82DAE6,#0ea5e9);box-shadow:0 4px 14px rgba(130,218,230,0.4)">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+            </svg>
+            Thêm khóa học
+        </button>
+    </div>
+
+    <!-- Search + count -->
+    <div class="flex gap-3 mb-5">
+        <div class="relative flex-1 max-w-xs">
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
+            </svg>
+            <input id="search-inp" type="text" placeholder="Tìm khóa học..."
+                   oninput="filterTable()"
+                   class="f-input pl-9 text-sm"/>
+        </div>
+        <div class="flex items-center gap-1.5 text-sm text-gray-500 bg-white border border-gray-200 px-4 py-2 rounded-xl whitespace-nowrap">
+            <span id="course-count" class="font-bold" style="color:#0891b2">0</span> khóa học
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+        <div id="table-loading" class="flex flex-col items-center justify-center py-16 gap-3">
+            <div class="w-7 h-7 border-2 border-t-transparent rounded-full animate-spin" style="border-color:#82DAE6;border-top-color:transparent"></div>
+            <p class="text-gray-400 text-sm">Đang tải...</p>
+        </div>
+        <div id="table-wrap" class="hidden overflow-x-auto">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="text-left w-[80px]">Ảnh</th>
+                        <th class="text-left">Khóa học</th>
+                        <th class="text-left">Mã</th>
+                        <th class="text-left">Cấp độ</th>
+                        <th class="text-left">Học phí</th>
+                        <th class="text-right">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody id="courses-tbody"></tbody>
+            </table>
+            <div id="empty-state" class="hidden flex flex-col items-center py-16 gap-3">
+                <div class="w-16 h-16 bg-gray-50 border border-gray-200 rounded-2xl flex items-center justify-center text-3xl">📚</div>
+                <p class="text-gray-700 font-semibold">Chưa có khóa học</p>
+                <p class="text-gray-400 text-sm">Nhấn "Thêm khóa học" để bắt đầu</p>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ══ MODAL ══ -->
+<div id="course-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+     onclick="if(event.target===this)closeModal()">
+    <div class="bg-white border border-gray-200 rounded-2xl p-6 w-full max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h3 id="modal-title" class="text-lg font-bold text-gray-900">Thêm khóa học</h3>
+                <p class="text-gray-400 text-xs mt-0.5">Điền đầy đủ thông tin khóa học</p>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- Image preview -->
+        <div class="mb-5 p-4 bg-gray-50 border border-gray-200 rounded-xl">
+            <label class="f-label mb-3">Ảnh bìa</label>
+            <div class="flex items-center gap-4">
+                <div id="img-preview" class="w-24 h-16 rounded-xl overflow-hidden bg-gray-100 border border-gray-200 flex items-center justify-center text-2xl flex-shrink-0">
+                    🇯🇵
+                </div>
+                <div class="flex-1">
+                    <input id="f-img" type="text" placeholder="Dán URL ảnh vào đây..."
+                           class="f-input text-sm" oninput="previewImg(this.value)"/>
+                    <p class="text-gray-400 text-xs mt-1.5">Hoặc nhập URL hình ảnh trực tiếp</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-3">
+            <div>
+                <label class="f-label">Tên khóa học <span class="text-red-500">*</span></label>
+                <input id="f-name" type="text" placeholder="VD: Khóa học tiếng Nhật N5" class="f-input"/>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="f-label">Mã khóa học <span class="text-red-500">*</span></label>
+                    <input id="f-code" type="text" placeholder="VD: JP-N5-01" class="f-input"/>
+                </div>
+                <div>
+                    <label class="f-label">Tiêu đề phụ</label>
+                    <input id="f-title" type="text" placeholder="VD: Nhập môn" class="f-input"/>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="f-label">Cấp độ</label>
+                    <select id="f-level" class="f-input" style="appearance:none;cursor:pointer">
+                        <option value="">Chọn cấp độ</option>
+                        <option value="N5">N5 — Cơ bản</option>
+                        <option value="N4">N4 — Sơ cấp</option>
+                        <option value="N3">N3 — Trung cấp</option>
+                        <option value="N2">N2 — Cao cấp</option>
+                        <option value="N1">N1 — Thành thạo</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="f-label">Học phí</label>
+                    <input id="f-price" type="text" placeholder="0 = Miễn phí" class="f-input"/>
+                </div>
+            </div>
+            <div>
+                <label class="f-label">Thời lượng</label>
+                <input id="f-duration" type="text" placeholder="VD: 50 giờ / 3 tháng" class="f-input"/>
+            </div>
+            <div>
+                <label class="f-label">Mô tả</label>
+                <textarea id="f-desc" rows="3" placeholder="Mô tả về mục tiêu và lộ trình khóa học..." class="f-input resize-none"></textarea>
+            </div>
+        </div>
+        <input type="hidden" id="f-id"/>
+        <div class="flex gap-3 mt-6">
+            <button onclick="saveCourse()" id="btn-save"
+                    class="flex-1 text-white font-semibold py-2.5 rounded-xl transition-all"
+                    style="background:linear-gradient(135deg,#82DAE6,#0ea5e9)">
+                Lưu khóa học
+            </button>
+            <button onclick="closeModal()"
+                    class="flex-1 border border-gray-200 text-gray-500 hover:bg-gray-50 py-2.5 rounded-xl transition-all">
+                Hủy
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+let courses = [];
+let filteredCourses = [];
+
+async function loadCourses() {
+    if (!requireAdmin()) return;
+    const data = await apiFetch('/api/courses');
+    courses = data?.Result || [];
+    filteredCourses = [...courses];
+    document.getElementById('course-count').textContent = courses.length;
+    renderTable(courses);
+}
+
+function filterTable() {
+    const q = document.getElementById('search-inp').value.toLowerCase();
+    filteredCourses = courses.filter(c =>
+        (c.CourseName||'').toLowerCase().includes(q) ||
+        (c.Code||'').toLowerCase().includes(q) ||
+        (c.Level||'').toLowerCase().includes(q)
+    );
+    document.getElementById('course-count').textContent = filteredCourses.length;
+    renderTable(filteredCourses);
+}
+
+function renderTable(list) {
+    document.getElementById('table-loading').classList.add('hidden');
+    document.getElementById('table-wrap').classList.remove('hidden');
+    const tbody = document.getElementById('courses-tbody');
+    const empty = document.getElementById('empty-state');
+
+    if (!list.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+    }
+    empty.classList.add('hidden');
+
+    tbody.innerHTML = list.map(c => `
+        <tr>
+            <td>
+                <div class="thumb-wrap">
+                    ${c.ImgUrl
+                        ? `<img src="${c.ImgUrl}" alt="${escHtml(c.CourseName)}" onerror="this.style.display='none';this.parentElement.textContent='🇯🇵'"/>`
+                        : '🇯🇵'}
+                </div>
+            </td>
+            <td>
+                <div class="font-semibold text-gray-900 text-sm leading-tight">${escHtml(c.CourseName)}</div>
+                <div class="text-gray-400 text-xs italic mt-0.5 line-clamp-1">${escHtml(c.Title || c.Description || '')}</div>
+            </td>
+            <td><span class="badge badge-cyan">${escHtml(c.Code || '—')}</span></td>
+            <td><span class="text-gray-600 text-sm">${c.Level || '—'}</span></td>
+            <td>
+                ${c.Price && parseInt(c.Price) > 0
+                    ? `<span class="badge badge-amber">${parseInt(c.Price).toLocaleString('vi-VN')}đ</span>`
+                    : `<span class="badge badge-green">Miễn phí</span>`}
+            </td>
+            <td>
+                <div class="flex items-center gap-1.5 justify-end">
+                    <button onclick="editCourse(${c.Id})" class="btn-icon btn-edit" title="Sửa">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                    </button>
+                    <button onclick="deleteCourse(${c.Id})" class="btn-icon btn-del" title="Xóa">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function escHtml(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+function previewImg(url) {
+    const prev = document.getElementById('img-preview');
+    if (url) {
+        prev.innerHTML = `<img src="${url}" class="w-full h-full object-cover" onerror="this.parentElement.textContent='🇯🇵'"/>`;
+    } else {
+        prev.textContent = '🇯🇵';
+    }
+}
+
+function showCreateModal() {
+    document.getElementById('f-id').value = '';
+    document.getElementById('modal-title').textContent = 'Thêm khóa học';
+    ['name','code','title','price','desc','img','duration'].forEach(f => {
+        const el = document.getElementById('f-'+f); if (el) el.value = '';
+    });
+    document.getElementById('f-level').value = '';
+    document.getElementById('img-preview').textContent = '🇯🇵';
+    document.getElementById('course-modal').classList.remove('hidden');
+}
+
+function closeModal() { document.getElementById('course-modal').classList.add('hidden'); }
+
+function editCourse(id) {
+    const c = courses.find(x => x.Id === id);
+    if (!c) return;
+    document.getElementById('f-id').value = id;
+    document.getElementById('f-name').value = c.CourseName || '';
+    document.getElementById('f-code').value = c.Code || '';
+    document.getElementById('f-title').value = c.Title || '';
+    document.getElementById('f-level').value = c.Level || '';
+    document.getElementById('f-price').value = c.Price || '';
+    document.getElementById('f-duration').value = c.Duration || '';
+    document.getElementById('f-desc').value = c.Description || '';
+    document.getElementById('f-img').value = c.ImgUrl || '';
+    previewImg(c.ImgUrl || '');
+    document.getElementById('modal-title').textContent = 'Chỉnh sửa khóa học';
+    document.getElementById('course-modal').classList.remove('hidden');
+}
+
+async function saveCourse() {
+    const btn = document.getElementById('btn-save');
+    const id = document.getElementById('f-id').value;
+    const body = {
+        CourseName: document.getElementById('f-name').value.trim(),
+        Code: document.getElementById('f-code').value.trim(),
+        Title: document.getElementById('f-title').value.trim(),
+        Level: document.getElementById('f-level').value,
+        Price: document.getElementById('f-price').value.trim(),
+        Duration: document.getElementById('f-duration').value.trim(),
+        Description: document.getElementById('f-desc').value.trim(),
+        ImgUrl: document.getElementById('f-img').value.trim()
+    };
+    if (!body.CourseName) { showToast('Vui lòng nhập tên khóa học', 'error'); return; }
+
+    btn.disabled = true;
+    btn.innerHTML = '<div class="w-4 h-4 border-2 border-slate-900 border-t-transparent rounded-full animate-spin mx-auto"></div>';
+
+    const url = id ? `/api/courses/${id}` : '/api/courses';
+    const method = id ? 'PUT' : 'POST';
+    const data = await apiFetch(url, { method, body: JSON.stringify(body) });
+
+    btn.disabled = false; btn.textContent = 'Lưu khóa học';
+    if (data?.Code === 1000) {
+        showToast(id ? 'Cập nhật thành công!' : 'Thêm khóa học thành công!', 'success');
+        closeModal(); loadCourses();
+    } else {
+        showToast(data?.Message || 'Lỗi lưu dữ liệu', 'error');
+    }
+}
+
+async function deleteCourse(id) {
+    const c = courses.find(x => x.Id === id);
+    const ok = await showConfirm('Xóa khóa học?', `Khóa học "${c?.CourseName || id}" sẽ bị xóa và không thể hoàn tác.`, 'danger');
+    if (!ok) return;
+    const data = await apiFetch(`/api/courses/${id}`, { method: 'DELETE' });
+    if (data?.Code === 1000) {
+        showToast('Đã xóa khóa học', 'success');
+        loadCourses();
+    } else showToast('Lỗi xóa khóa học', 'error');
+}
+
+document.addEventListener('DOMContentLoaded', loadCourses);
+</script>
+}
