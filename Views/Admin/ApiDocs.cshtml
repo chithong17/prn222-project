@@ -1,0 +1,74 @@
+@{
+    ViewData["Title"] = "API Docs";
+    Layout = "_Layout";
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" style="background:#f0f4f8;min-height:calc(100vh - 64px)">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+        <div>
+            <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] mb-2" style="color:#0891b2">
+                <span class="w-2 h-2 rounded-full" style="background:#82DAE6"></span>
+                Admin
+            </div>
+            <h1 class="text-2xl font-bold text-gray-900">API Docs</h1>
+            <p class="text-gray-500 mt-1 text-sm">Swagger UI cho toàn bộ REST API của Fapanese.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="/swagger/v1/swagger.json" target="_blank"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-cyan-200 bg-cyan-50 text-cyan-700 text-sm font-bold hover:bg-cyan-100 transition-colors">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414A1 1 0 0120 9.414V19a2 2 0 01-2 2z"/>
+                </svg>
+                JSON
+            </a>
+            <a href="/swagger" target="_blank"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 text-sm font-bold hover:bg-gray-50 transition-colors">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 3h7m0 0v7m0-7L10 14"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 7v12h12"/>
+                </svg>
+                Mở riêng
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-5">
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+            <div class="text-xs font-bold text-gray-400 uppercase mb-1">Auth</div>
+            <div class="text-sm font-semibold text-gray-900">Bearer JWT</div>
+            <p class="text-xs text-gray-500 mt-1">Bấm Authorize trong Swagger và nhập token.</p>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+            <div class="text-xs font-bold text-gray-400 uppercase mb-1">Docs URL</div>
+            <div class="text-sm font-semibold text-gray-900">/swagger</div>
+            <p class="text-xs text-gray-500 mt-1">Chỉ admin truy cập được.</p>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+            <div class="text-xs font-bold text-gray-400 uppercase mb-1">Spec</div>
+            <div class="text-sm font-semibold text-gray-900">OpenAPI v1</div>
+            <p class="text-xs text-gray-500 mt-1">JSON tại /swagger/v1/swagger.json.</p>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+            <div class="text-xs font-bold text-gray-400 uppercase mb-1">Role</div>
+            <div class="text-sm font-semibold text-gray-900">ROLE_ADMIN</div>
+            <p class="text-xs text-gray-500 mt-1">Lecturer không thấy mục này.</p>
+        </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+        <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-gray-100">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:rgba(130,218,230,0.16);color:#0891b2">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 5h14v14H5z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-sm font-bold text-gray-900">Swagger UI</div>
+                    <div class="text-xs text-gray-400">Tài liệu được sinh trực tiếp từ controller hiện tại.</div>
+                </div>
+            </div>
+        </div>
+        <iframe src="/swagger" title="Fapanese Swagger UI" class="w-full border-0" style="height:calc(100vh - 330px);min-height:640px;background:#fff"></iframe>
+    </div>
+</div>

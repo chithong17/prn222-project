@@ -1,0 +1,283 @@
+@{
+    ViewData["Title"] = "Thời khóa biểu";
+    Layout = "_Layout";
+}
+
+@section Styles {
+<style>
+.sch-page { min-height:calc(100vh - 64px); background:#f0f4f8; padding:36px 0; }
+.sch-inner { max-width:1200px; margin:0 auto; padding:0 20px; }
+.panel-card { background:#fff; border:2px solid #e8ecf0; border-radius:20px; padding:20px 22px; box-shadow:0 2px 8px rgba(0,0,0,0.04); }
+.empty-box { display:flex; flex-direction:column; align-items:center; padding:56px 24px; text-align:center; color:#9ca3af; }
+@@keyframes spin { to{transform:rotate(360deg);} }
+.spinner { width:32px; height:32px; border:3px solid #e5e7eb; border-top-color:#0891b2; border-radius:50%; animation:spin .7s linear infinite; }
+.tt-grid { display:grid; gap:0; border-radius:18px; overflow:hidden; border:2px solid #e8ecf0; }
+.tt-header { display:grid; gap:0; background:linear-gradient(135deg,#0f172a,#1e293b); }
+.tt-header-cell { padding:12px 8px; text-align:center; font-size:11px; font-weight:800; color:#94a3b8; letter-spacing:0.08em; text-transform:uppercase; border-right:1px solid rgba(255,255,255,0.06); }
+.tt-header-cell:last-child { border-right:none; }
+.tt-header-cell.tt-day-active { color:#82DAE6; }
+.tt-row { display:grid; gap:0; border-top:1px solid #f1f5f9; background:#fff; transition:background 0.15s; }
+.tt-row:hover { background:#f8fafc; }
+.tt-time-cell { padding:14px 12px; font-size:11px; font-weight:700; color:#94a3b8; border-right:1px solid #f1f5f9; background:#f8fafc; display:flex; align-items:center; justify-content:center; white-space:nowrap; }
+.tt-cell { padding:8px 6px; border-right:1px solid #f1f5f9; display:flex; align-items:center; justify-content:center; min-height:64px; }
+.tt-cell:last-child { border-right:none; }
+.tt-session { width:100%; border-radius:10px; padding:8px 10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; animation:sessionPop 0.4s cubic-bezier(0.34,1.56,0.64,1); text-decoration:none; }
+@@keyframes sessionPop { from{opacity:0;transform:scale(0.8)} to{opacity:1;transform:scale(1)} }
+.tt-session-stu { background:linear-gradient(135deg,rgba(167,139,250,0.18),rgba(124,58,237,0.12)); border:1.5px solid rgba(167,139,250,0.4); }
+.tt-session-lec { background:linear-gradient(135deg,rgba(130,218,230,0.18),rgba(14,165,233,0.12)); border:1.5px solid rgba(130,218,230,0.4); }
+.tt-session-deadline { background:linear-gradient(135deg,rgba(251,191,36,0.22),rgba(245,158,11,0.13)); border:1.5px solid rgba(245,158,11,0.42); }
+.tt-session-deadline.overdue { background:linear-gradient(135deg,rgba(248,113,113,0.2),rgba(239,68,68,0.12)); border-color:rgba(239,68,68,0.42); }
+.tt-session-label { font-size:11px; font-weight:800; color:#111827; text-align:center; line-height:1.3; }
+.tt-session-time { font-size:10px; color:#6b7280; font-weight:600; }
+.tt-legend { display:flex; gap:16px; flex-wrap:wrap; margin-top:16px; }
+.tt-legend-item { display:flex; align-items:center; gap:6px; font-size:12px; color:#6b7280; font-weight:600; }
+.tt-legend-dot { width:12px; height:12px; border-radius:4px; }
+.tt-info-bar { display:flex; flex-wrap:wrap; gap:12px; background:linear-gradient(135deg,#f0f9ff,#e0f2fe); border:1.5px solid #bae6fd; border-radius:14px; padding:14px 18px; margin-bottom:20px; }
+.tt-info-item { display:flex; align-items:center; gap:8px; font-size:13px; }
+.tt-info-icon { font-size:18px; }
+.tt-info-label { color:#64748b; font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:0.05em; }
+.tt-info-value { color:#0f172a; font-weight:800; font-size:14px; }
+</style>
+}
+
+<div class="sch-page">
+    <div class="sch-inner">
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px">
+            <div>
+                <h1 style="font-size:26px;font-weight:900;color:#111827;margin:0">🗓️ Thời khóa biểu</h1>
+                <p id="schedule-subtitle" style="color:#6b7280;font-size:14px;margin:4px 0 0">Lịch học cá nhân theo các lớp đang tham gia</p>
+            </div>
+            <a href="/class" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#0891b2;font-weight:700;text-decoration:none;background:#fff;border:1.5px solid rgba(130,218,230,0.35);border-radius:12px;padding:9px 14px">
+                🏫 Lớp học
+            </a>
+        </div>
+
+        <div class="panel-card">
+            <div id="schedule-content">
+                <div style="display:flex;justify-content:center;padding:56px"><div class="spinner"></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const ALL_DAYS = ['T2','T3','T4','T5','T6','T7','CN'];
+const DAY_LABELS = {'T2':'Thứ Hai','T3':'Thứ Ba','T4':'Thứ Tư','T5':'Thứ Năm','T6':'Thứ Sáu','T7':'Thứ Bảy','CN':'Chủ Nhật'};
+const DAY_CODE = {1:'T2',2:'T3',3:'T4',4:'T5',5:'T6',6:'T7',7:'CN'};
+const DAY_FROM_TEXT = {
+    '2':'T2','hai':'T2','monday':'T2','mon':'T2','thứ 2':'T2','thu 2':'T2',
+    '3':'T3','ba':'T3','tuesday':'T3','tue':'T3','thứ 3':'T3','thu 3':'T3',
+    '4':'T4','tư':'T4','tu':'T4','wednesday':'T4','wed':'T4','thứ 4':'T4','thu 4':'T4',
+    '5':'T5','năm':'T5','nam':'T5','thursday':'T5','thu':'T5','thứ 5':'T5','thu 5':'T5',
+    '6':'T6','sáu':'T6','sau':'T6','friday':'T6','fri':'T6','thứ 6':'T6','thu 6':'T6',
+    '7':'T7','bảy':'T7','bay':'T7','saturday':'T7','sat':'T7','thứ 7':'T7','thu 7':'T7',
+    'cn':'CN','chủ nhật':'CN','chu nhat':'CN','sunday':'CN','sun':'CN'
+};
+
+document.addEventListener('DOMContentLoaded', loadPersonalSchedule);
+
+async function loadPersonalSchedule() {
+    const user = getUser();
+    const userId = user?.Id || user?.id;
+    const roles = (user?.Roles || user?.roles || []).map(r => String(r || '').trim().toUpperCase());
+    if (!user || !userId) {
+        document.getElementById('schedule-content').innerHTML = `<div class="empty-box"><div style="font-size:42px;margin-bottom:10px">🔒</div><p>Vui lòng đăng nhập để xem thời khóa biểu</p></div>`;
+        return;
+    }
+
+    const isStaff = roles.some(r => ['ADMIN','ROLE_ADMIN','LECTURER','ROLE_LECTURER'].includes(r));
+    const url = isStaff ? '/api/classes' : `/api/students/${userId}/classes`;
+    document.getElementById('schedule-subtitle').textContent = isStaff
+        ? 'Lịch dạy theo các lớp bạn quản lý'
+        : 'Lịch học cá nhân theo các lớp đang tham gia';
+
+    const data = await apiFetch(url);
+    const classes = (data?.Result || []).map(normalizeClass);
+    const sessions = classes.flatMap(c => classToSessions(c));
+    if (!isStaff) {
+        const deadlines = await loadAssignmentDeadlines(classes, userId);
+        sessions.push(...deadlines);
+    }
+    renderSchedule(classes, sessions, isStaff);
+}
+
+function normalizeClass(c) {
+    const cls = c.ClassCourse || c.classCourse || c;
+    return {
+        id: cls.Id || cls.id || cls.ClassCourseId || cls.classCourseId || c.ClassCourseId || c.classCourseId,
+        name: cls.ClassName || cls.className || c.ClassName || c.className || 'Lớp học',
+        course: cls.CourseName || cls.courseName || c.CourseName || c.courseName || '',
+        lecturer: cls.LecturerName || cls.lecturerName || c.LecturerName || c.lecturerName || '',
+        semester: cls.Semester || cls.semester || c.Semester || c.semester || '',
+        schedule: cls.Schedule || cls.schedule || c.Schedule || c.schedule || '',
+        studyTime: cls.StudyTime || cls.studyTime || c.StudyTime || c.studyTime || '',
+        schedules: cls.Schedules || cls.schedules || c.Schedules || c.schedules || []
+    };
+}
+
+function classToSessions(cls) {
+    const structured = (cls.schedules || []).map(s => ({
+        type: 'class',
+        classId: cls.id,
+        className: cls.name,
+        course: cls.course,
+        semester: cls.semester,
+        lecturer: cls.lecturer,
+        day: DAY_CODE[s.DayOfWeek || s.dayOfWeek],
+        start: s.StartTime || s.startTime,
+        end: s.EndTime || s.endTime,
+        time: s.TimeRange || s.timeRange || `${s.StartTime || s.startTime || ''} - ${s.EndTime || s.endTime || ''}`
+    })).filter(s => s.day && s.start && s.end);
+    if (structured.length) return structured;
+
+    const days = parseDays(cls.schedule);
+    const time = parseTime(cls.studyTime);
+    if (!days.length || !time) return [];
+    return days.map(day => ({
+        type: 'class',
+        classId: cls.id,
+        className: cls.name,
+        course: cls.course,
+        semester: cls.semester,
+        lecturer: cls.lecturer,
+        day,
+        start: time.start,
+        end: time.end,
+        time: time.label
+    }));
+}
+
+async function loadAssignmentDeadlines(classes, userId) {
+    const results = await Promise.all(classes.map(async cls => {
+        try {
+            const data = await apiFetch(`/api/materials/class/${cls.id}?studentId=${encodeURIComponent(userId)}`);
+            const materials = data?.Result || [];
+            return materials
+                .filter(m => String(m.MaterialType || m.materialType || '').toUpperCase() === 'ASSIGNMENT' && (m.Deadline || m.deadline))
+                .map(m => deadlineToSession(cls, m))
+                .filter(Boolean);
+        } catch {
+            return [];
+        }
+    }));
+    return results.flat();
+}
+
+function deadlineToSession(cls, material) {
+    const raw = material.Deadline || material.deadline;
+    const date = new Date(raw);
+    if (Number.isNaN(date.getTime())) return null;
+    const start = `${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
+    const endDate = new Date(date.getTime() + 30 * 60 * 1000);
+    const end = `${String(endDate.getHours()).padStart(2,'0')}:${String(endDate.getMinutes()).padStart(2,'0')}`;
+    const day = {1:'T2',2:'T3',3:'T4',4:'T5',5:'T6',6:'T7',0:'CN'}[date.getDay()];
+    return {
+        type: 'deadline',
+        classId: cls.id,
+        className: cls.name,
+        course: cls.course,
+        materialId: material.MaterialId || material.materialId,
+        materialTitle: material.MaterialTitle || material.materialTitle || 'Bài tập',
+        day,
+        start,
+        end,
+        time: `Hạn ${date.toLocaleString('vi-VN')}`,
+        deadlineDate: date.toISOString(),
+        overdue: date < new Date() && !(material.IsSubmitted || material.isSubmitted)
+    };
+}
+
+function parseDays(raw) {
+    const result = new Set();
+    String(raw || '').split(/[,;/\\|&]+|(?:\s+và\s+)|\s+and\s+/i).map(x => x.trim().toLowerCase()).filter(Boolean).forEach(part => {
+        if (DAY_FROM_TEXT[part]) { result.add(DAY_FROM_TEXT[part]); return; }
+        for (const [key, value] of Object.entries(DAY_FROM_TEXT)) {
+            if (part.includes(key) || key.includes(part)) { result.add(value); break; }
+        }
+    });
+    return [...result];
+}
+
+function parseTime(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return null;
+    const match = text.match(/(\d{1,2})[h:.](\d{2})?\s*(?:giờ|gio)?\s*[-–—~]\s*(\d{1,2})[h:.](\d{2})?\s*(?:giờ|gio)?/i)
+        || text.match(/(\d{1,2})\s*(?:h|giờ|gio)\s*[-–—~]\s*(\d{1,2})\s*(?:h|giờ|gio)/i);
+    if (!match) return null;
+    const startHour = parseInt(match[1]);
+    const startMin = match[3] !== undefined ? parseInt(match[2] || 0) : 0;
+    const endHour = match[3] !== undefined ? parseInt(match[3]) : parseInt(match[2]);
+    const endMin = match[3] !== undefined ? parseInt(match[4] || 0) : 0;
+    const fmt = (h,m) => `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+    return { start: fmt(startHour, startMin), end: fmt(endHour, endMin), label: `${fmt(startHour, startMin)} - ${fmt(endHour, endMin)}` };
+}
+
+function renderSchedule(classes, sessions, isStaff) {
+    const el = document.getElementById('schedule-content');
+    if (!classes.length) {
+        el.innerHTML = `<div class="empty-box"><div style="font-size:42px;margin-bottom:10px">🏫</div><p>Chưa có lớp học nào</p></div>`;
+        return;
+    }
+    if (!sessions.length) {
+        el.innerHTML = `<div class="empty-box"><div style="font-size:42px;margin-bottom:10px">🗓️</div><p>Các lớp hiện chưa có thời khóa biểu</p></div>`;
+        return;
+    }
+
+    const toMin = v => { const [h,m] = String(v || '00:00').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+    const startHour = Math.max(6, Math.floor(Math.min(...sessions.map(s => toMin(s.start))) / 60));
+    const endHour = Math.min(23, Math.ceil(Math.max(...sessions.map(s => toMin(s.end))) / 60));
+    const slots = [];
+    for (let h = startHour; h < endHour; h++) slots.push([`${String(h).padStart(2,'0')}:00`, h * 60, (h + 1) * 60]);
+
+    const ac = isStaff ? '#0891b2' : '#7c3aed';
+    const sessionClass = isStaff ? 'tt-session-lec' : 'tt-session-stu';
+    const sessionGrad = isStaff ? 'linear-gradient(135deg,#82DAE6,#0ea5e9)' : 'linear-gradient(135deg,#a78bfa,#7c3aed)';
+    const colDef = `80px ${ALL_DAYS.map(()=>'1fr').join(' ')}`;
+    const distinctTimes = [...new Set(sessions.map(s => s.time).filter(Boolean))];
+    const today = {1:'T2',2:'T3',3:'T4',4:'T5',5:'T6',6:'T7',0:'CN'}[new Date().getDay()];
+    const todayHas = sessions.some(s => s.day === today);
+
+    const infoBar = `<div class="tt-info-bar">
+        <div class="tt-info-item"><span class="tt-info-icon">🏫</span><div><div class="tt-info-label">Số lớp</div><div class="tt-info-value">${classes.length} lớp</div></div></div>
+        <div class="tt-info-item"><span class="tt-info-icon">📅</span><div><div class="tt-info-label">Số buổi</div><div class="tt-info-value">${sessions.filter(s => s.type !== 'deadline').length} buổi / tuần</div></div></div>
+        ${!isStaff ? `<div class="tt-info-item"><span class="tt-info-icon">📝</span><div><div class="tt-info-label">Deadline</div><div class="tt-info-value">${sessions.filter(s => s.type === 'deadline').length} bài tập</div></div></div>` : ''}
+        <div class="tt-info-item"><span class="tt-info-icon">⏰</span><div><div class="tt-info-label">Khung giờ</div><div class="tt-info-value">${escHtml(distinctTimes.join(', '))}</div></div></div>
+    </div>`;
+
+    const header = ALL_DAYS.map(d => {
+        const on = sessions.some(s => s.day === d);
+        return `<div class="tt-header-cell${on?' tt-day-active':''}" style="${on?`background:rgba(255,255,255,0.08);color:${ac};`:''}">
+            <div style="font-size:13px;font-weight:900;margin-bottom:2px">${d}</div><div style="font-size:10px;opacity:0.65">${DAY_LABELS[d].replace('Thứ ','')}</div></div>`;
+    }).join('');
+
+    const rows = slots.map(([label, slotStart, slotEnd]) => {
+        const cells = ALL_DAYS.map(day => {
+            const matches = sessions.filter(s => s.day === day && toMin(s.start) < slotEnd && toMin(s.end) > slotStart);
+            if (!matches.length) return '<div class="tt-cell" style="min-height:64px"></div>';
+            return `<div class="tt-cell" style="min-height:64px;padding:5px;display:grid;gap:5px;background:${isStaff?'rgba(130,218,230,0.04)':'rgba(167,139,250,0.04)'}">
+                ${matches.map(s => `<a class="tt-session ${s.type === 'deadline' ? `tt-session-deadline${s.overdue ? ' overdue' : ''}` : sessionClass}" href="/class/detail/${s.classId}" style="min-height:48px">
+                    <div class="tt-session-label">${s.type === 'deadline' ? '📝 ' + escHtml(s.materialTitle) : escHtml(s.className)}</div>
+                    <div class="tt-session-time">${escHtml(s.time)}</div>
+                    ${s.type === 'deadline' ? `<div class="tt-session-time">${escHtml(s.className)}</div>` : (s.course ? `<div class="tt-session-time">${escHtml(s.course)}</div>` : '')}
+                </a>`).join('')}
+            </div>`;
+        }).join('');
+        return `<div class="tt-row" style="grid-template-columns:${colDef}"><div class="tt-time-cell">${label}</div>${cells}</div>`;
+    }).join('');
+
+    const legend = `<div class="tt-legend">
+        <div class="tt-legend-item"><div class="tt-legend-dot" style="background:${sessionGrad}"></div> ${isStaff ? 'Buổi dạy' : 'Buổi học'}</div>
+        ${!isStaff ? '<div class="tt-legend-item"><div class="tt-legend-dot" style="background:linear-gradient(135deg,#fbbf24,#f59e0b)"></div> Deadline bài tập</div>' : ''}
+        <div class="tt-legend-item"><span style="color:${todayHas?ac:'#9ca3af'}">${todayHas?'●':'○'}</span> ${todayHas?`Hôm nay có lịch (${today})`:'Hôm nay không có lịch'}</div>
+    </div>`;
+
+    el.innerHTML = infoBar + `<div class="tt-grid" style="margin-bottom:16px"><div class="tt-header" style="grid-template-columns:${colDef}">
+        <div class="tt-header-cell" style="font-size:10px">GIỜ</div>${header}</div>${rows}</div>` + legend;
+}
+
+function escHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+</script>
+}

@@ -1,0 +1,208 @@
+annotated: chú giải
+bibliography: thư mục
+evaluate: đánh giá
+statistic: thống kê
+depend: phụ thuộc
+incorporate: kết hợp
+Prohibit: Cấm, ngăn cấm
+Identical: giống hệt nhau
+Facilitate: tạo điều kiện
+Charisma: sức hút cá nhân
+Questionnaires: bảng câu hỏi
+Incentives: khuyến khích
+instrument: phương pháp, công cụ
+are offered: được đưa ra
+Survey: khảo sát
+administered: được thực hiện
+investigated: đã điều tra
+supplemented: bổ sung
+diary: nhật ký
+gather: thu thập
+Syndicated sources: Nguồn tổng hợp
+procedure: quá trình
+Standardisation: chuẩn hóa
+Variation: đa dạng
+Reflect: suy ngẫm
+placing: sắp xếp
+attitude: thái độ
+informants: người cung cấp thông tin
+Scaling: thang đo
+demonstrate: thể hiện
+figurative: mang tính hình tượng
+scheme: hệ thống
+adopted : áp dụng
+extensively: rộng rãi
+precision: độ chính xác
+recall: độ thu hồi
+allocated: gán
+Nominal: định danh
+
+
+Dương tính thật (True Positive - TP):
+
+Kết quả: Máy báo bạn có bệnh.
+
+Thực tế: Bạn thực sự có bệnh.
+
+Ý nghĩa: Xét nghiệm chính xác.
+
+Âm tính thật (True Negative - TN):
+
+Kết quả: Máy báo bạn không có bệnh.
+
+Thực tế: Bạn hoàn toàn khỏe mạnh.
+
+Ý nghĩa: Xét nghiệm chính xác.
+
+Dương tính giả (False Positive - FP):
+
+Kết quả: Máy báo bạn có bệnh.
+
+Thực tế: Bạn không có bệnh.
+
+Hệ quả: Gây lo lắng không cần thiết, tốn chi phí điều trị hoặc kiểm tra lại dù không mắc bệnh. Trong thống kê, đây gọi là Sai lầm loại I (Type I Error).
+
+Âm tính giả (False Negative - FN):
+
+Kết quả: Máy báo bạn không có bệnh.
+
+Thực tế: Bạn đang mắc bệnh.
+
+Hệ quả: Đây là trường hợp nguy hiểm nhất vì người bệnh chủ quan, bỏ lỡ "thời điểm vàng" để điều trị và có thể làm lây lan bệnh cho cộng đồng. Trong thống kê, đây gọi là Sai lầm loại II (Type II Error).
+
+scientific: khoa học
+disprove : bác bỏ
+
+Deduction: suy luận diễn dịch
+induction: .. quy nạp
+guaranteed: đảm bảo
+premises: tiền đề
+precision: độ chính xác
+
+formulae: công thức
+further: tiếp theo
+guaranteed: đảm bảo
+phenomenon: hiện tượng
+postulating: đưa ra
+devising: thiết kế
+experiments: thí nghiệm
+purely: hoàn toàn
+soundness: tính đúng đắn
+predict: dự đoán
+
+biased: thiên vị
+significance: tầm quan trọng
+certain: nào đó, cụ thể trong 1 số trường hợp
+
+
+appropriate: phù hợp
+thesis: luận điểm chính
+consumers: người dùng
+terms of: dựa trên, về mặt
+Beliefs: niềm tin
+Perceptions: nhận thức 
+commences: bắt đầu
+favorable: tích cực
+qualitative: định tính
+Assumptions: giả định
+Inquiry: điều tra
+screens: sàng lọc
+longitudinal: theo chiều dọc
+Satisfaction: sự hài lòng
+necessitates: đòi hỏi
+competence: năng lực
+Interpreting: diễn giải
+conversion: chuyển đổi
+persuasion: thuyết phục
+expect: kì vọng
+Originality: tính độc đáo
+Rigor: tính chặt chẽ
+spectrum: phạm vi
+engage: tham gia
+prestigious: uy tín
+Null hypothesis: giả thuyết không
+inspired: truyền/ được truyền cảm hứng
+distractions: sao nhãng
+vast: phần lớn
+concentrates: tập trung
+Representative: đại diện
+intention: mục đích
+generalise: khái quát hóa
+emerging: xuất hiện
+approach: phương pháp
+attending: chú ý
+sensing: cảm nhận
+Refusals: từ chối tham gia
+Audit: kiểm toán
+Interval: thang đo khoảng
+Nominal: thang đo định danh
+Ordinal: thang đó thứ tự
+Ratio: thang đo tỉ lệ
+restrictions: ràng buộc 
+vein: hướng
+funded: được tài trợ
+
+judge: đnahs giá
+Persistence: kiên trì
+
+
+
+
+take out : lấy ra
+hung in: treo lên
+explore: khám phá
+reality: thực tế sound
+instantly: ngay lập tức
+Thanks to: nhờ vào
+conveyed: truyền tải
+tasting: nếm thử
+In contrast: ngược lại
+earn money: kiếm tiền
+immediately: ngay lập tức
+those: những người đó
+disadvantaged: khó khắn
+support themselves: nuôi sống bản thân
+regardless of: bất kể
+opportunities: cơ hội
+bring: mang lại
+The spread of: sự lan rộng ủa
+decline: suy giảm
+campaigns: chiến dịch
+associated with: liên kết với
+are suggested: được đề xuất
+mitigate: giảm thiểu
+The situation: tình hình
+it is clear that: rõ ràng là
+There are several key difference: có một số điểm khác biệt
+emphasise: nhấn mạnh
+deeper: sâu sắc
+evidence: bằng chứng
+are exposed: được tiếp xúc
+vital: quan trọng
+unethical: phi đạo đức
+strengthen: củng cố
+Urban: đô thị
+It is often assert that
+
+While I acknowledge the benefits of ... , I maintain the option that ... is a more advantageous choice in the long term
+
+while I acknowledge the benefits of ..., I maintain the option that ... is a more advantageous choice in the long term 
+
+while I acknowledge the benefits of ..., I maintain the option that ... is a more advantageous choice in the long term
+
+
+
+
+
+while i acknowledge the benefits of ..., I maintain the option that ... is a more advantageous choice in the long term
+
+
+
+There are a number of compelling reasons behind 
+
+
+
+
+
+
+while I acknowledge the benefits of ...., I maintain the option ... is a more advantageous choice in the long term  

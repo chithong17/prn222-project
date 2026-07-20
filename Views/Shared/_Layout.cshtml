@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Fapanese</title>
+    <meta name="description" content="@(ViewData["Description"] ?? "Fapanese - Nền tảng học tiếng Nhật trực tuyến hàng đầu Việt Nam")" />
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { DEFAULT: '#82DAE6', dark: '#0ea5e9', light: '#a2eaf1' },
+                        sakura: '#f9a8d4',
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Noto Sans JP', 'Inter', 'system-ui', 'sans-serif'],
+                        jp: ['Noto Sans JP', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+                    },
+                    letterSpacing: {
+                        tighter: '-0.03em',
+                        tight: '-0.01em',
+                        jp: '0.05em',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Noto+Sans+JP:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+        * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+        :lang(ja), .font-jp, [lang="ja"] { font-family: 'Noto Sans JP', sans-serif; letter-spacing: 0.04em; }
+        .jp-text { font-family: 'Noto Sans JP', sans-serif; letter-spacing: 0.05em; font-weight: 500; }
+        h1, h2, h3 { letter-spacing: -0.02em; font-family: 'Plus Jakarta Sans', 'Noto Sans JP', system-ui, sans-serif; }
+        html { scroll-behavior: smooth; }
+        /* Custom scrollbar — light mode */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #82DAE6; }
+
+        /* ── Navbar base: always white + blur + bottom shadow ───── */
+        #main-navbar {
+            background: rgba(255,255,255,1);
+            border-bottom: 1px solid rgba(130,218,230,0.18);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 2px 16px rgba(130,218,230,0.12);
+        }
+        #main-navbar .nav-link { color: #374151; }
+        #main-navbar #nav-login-btn { color: #374151; }
+        #main-navbar #nav-register-btn { background: linear-gradient(135deg,#82DAE6,#0ea5e9); color: #0c2a34; border: none; font-weight: 700; }
+
+        /* ── Navbar on HOME page: starts fully white (at top) ─────── */
+        body.page-home #main-navbar {
+            background: rgba(255,255,255,1);
+            border-bottom: 1px solid transparent;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            box-shadow: none;
+        }
+        body.page-home #main-navbar .nav-link { color: #374151; }
+        body.page-home #main-navbar #nav-login-btn { color: #374151; }
+        body.page-home #main-navbar #nav-register-btn {
+            background: linear-gradient(135deg,#82DAE6,#0ea5e9);
+            color: #0c2a34; font-weight: 700; border: none;
+        }
+
+        /* ── Navbar scrolled state: blur + shadow ──────────────────── */
+        #main-navbar.scrolled {
+            background: rgba(255,255,255,0.92) !important;
+            border-bottom: 1px solid rgba(130,218,230,0.25) !important;
+            backdrop-filter: blur(20px) !important;
+            -webkit-backdrop-filter: blur(20px) !important;
+            box-shadow: 0 4px 24px rgba(130,218,230,0.18) !important;
+        }
+        #main-navbar.scrolled .nav-link { color: #374151 !important; }
+        #main-navbar.scrolled #nav-login-btn { color: #374151 !important; }
+        #main-navbar.scrolled #nav-register-btn {
+            background: linear-gradient(135deg,#82DAE6,#0ea5e9) !important;
+            color: #0c2a34 !important; font-weight: 700 !important; border: none !important;
+        }
+        /* Smooth transition only after initial paint */
+        #main-navbar.nav-ready { transition: background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease, backdrop-filter 0.35s ease; }
+        .font-mono { font-family: 'JetBrains Mono', 'Fira Code', monospace; }
+
+        /* Non-home pages: main needs top padding for fixed navbar */
+        body:not(.page-home) main { padding-top: 64px; }
+
+        /* ── Auth Modal ────────────────────────────────── */
+        #auth-modal-overlay {
+            position: fixed; inset: 0; z-index: 1000;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none; align-items: center; justify-content: center;
+            padding: 16px;
+        }
+        #auth-modal-overlay.open { display: flex; }
+
+        #auth-modal-box {
+            background: #ffffff;
+            border: 1px solid rgba(130,218,230,0.3);
+            border-radius: 24px;
+            width: 100%; max-width: 900px;
+            max-height: 95vh;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            box-shadow: 0 32px 80px rgba(130,218,230,0.2), 0 8px 32px rgba(0,0,0,0.12);
+            animation: modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        @@keyframes modalIn {
+            from { opacity: 0; transform: scale(0.92) translateY(16px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        /* Modal responsive — handled via JS class toggling on small screens */
+        #auth-modal-box.mobile { grid-template-columns: 1fr; max-width: 400px; }
+        #auth-modal-box.mobile #auth-modal-img { display: none; }
+
+        /* ── AI Chat bubble ────────────────────────────── */
+        .fab-btn {
+            position: fixed; z-index: 900;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), filter 0.25s;
+            border: none; padding: 0; background: none;
+            text-decoration: none;
+        }
+        .fab-btn img {
+            height: 200px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 6px 18px rgba(0,0,0,0.5));
+            transition: filter 0.25s, transform 0.25s cubic-bezier(.34,1.56,.64,1);
+        }
+        .fab-btn:hover img { 
+            filter: drop-shadow(0 10px 28px rgba(0,0,0,0.65));
+            transform: scale(1.1);
+        }
+        #ai-chat-btn  { bottom: 20px; left: 16px; }
+        #hocngay-btn  { bottom: 20px; right: 16px; }
+        .fab-label {
+            position: fixed; z-index: 901;
+            bottom: 105px;
+            background: rgba(15,15,15,0.85); backdrop-filter: blur(8px);
+            color: #fff; font-size: 11px; font-weight: 600;
+            padding: 4px 10px; border-radius: 20px;
+            white-space: nowrap; pointer-events: none;
+            opacity: 0; transform: translateY(4px);
+            transition: opacity 0.2s, transform 0.2s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        #ai-chat-btn:hover  ~ #fab-label-ai  { opacity: 1; transform: translateY(0); left: 14px; }
+        #hocngay-btn:hover ~ #fab-label-hoc  { opacity: 1; transform: translateY(0); right: 14px; }
+        @@keyframes ping { 0%,100%{transform:scale(1);opacity:0.7} 50%{transform:scale(1.25);opacity:0} }
+
+        /* ── AI Chat popup ─────────────────────────────── */
+        #ai-chat-popup {
+            position: fixed; bottom: 96px; left: 28px; z-index: 901;
+            width: 360px; max-height: 520px;
+            background: #ffffff;
+            border: 1px solid rgba(130,218,230,0.3);
+            border-radius: 20px;
+            box-shadow: 0 24px 64px rgba(130,218,230,0.2);
+            display: none; flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.25s ease;
+        }
+        #ai-chat-popup.open { display: flex; }
+        @@keyframes slideUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+        #ai-chat-msgs {
+            flex: 1; overflow-y: auto; padding: 16px; display: flex;
+            flex-direction: column; gap: 10px;
+            max-height: 350px; min-height: 200px;
+        }
+        #ai-chat-msgs::-webkit-scrollbar { width: 4px; }
+        #ai-chat-msgs::-webkit-scrollbar-thumb { background: rgba(130,218,230,0.3); border-radius: 4px; }
+
+        .chat-bubble-user {
+            background: linear-gradient(135deg,#82DAE6,#0ea5e9); color: #0c2a34;
+            border-radius: 16px 16px 4px 16px;
+            padding: 8px 12px; max-width: 85%; align-self: flex-end;
+            font-size: 13px; line-height: 1.5; font-weight: 600;
+        }
+        .chat-bubble-ai {
+            background: #f0f9ff; color: #374151;
+            border-radius: 16px 16px 16px 4px;
+            padding: 8px 12px; max-width: 90%; align-self: flex-start;
+            font-size: 13px; line-height: 1.6;
+            border: 1px solid rgba(130,218,230,0.2);
+        }
+
+        /* Input styles override — light theme */
+        .auth-input {
+            width: 100%; background: #f8fafc;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px; padding: 10px 14px;
+            color: #111827; font-size: 14px; outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .auth-input:focus { border-color: #82DAE6; box-shadow: 0 0 0 3px rgba(130,218,230,0.15); }
+        .auth-input::placeholder { color: #9ca3af; }
+        .auth-select {
+            width: 100%; background: #f8fafc;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px; padding: 10px 14px;
+            color: #111827; font-size: 14px; outline: none;
+        }
+        .auth-select option { background: #fff; color: #111827; }
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @RenderSection("Styles", required: false)
+</head>
+<body class="font-sans min-h-screen flex flex-col @(ViewData["BodyClass"] as string ?? "")" style="background:#f0f4f8">  
+
+    <!-- Header / Navbar -->
+    <nav id="main-navbar" class="fixed top-0 left-0 right-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <a asp-controller="Home" asp-action="Index" class="flex items-center">
+                    <img src="~/images/logo1.jpg" alt="Fapanese" class="h-24 w-auto object-contain rounded-xl" />
+                </a>
+
+                <!-- Nav Links -->
+                <div class="hidden md:flex items-center gap-1" id="nav-links">
+                    <a asp-controller="Home" asp-action="Index"
+                       class="nav-link transition-all duration-200 text-sm font-semibold px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-700">
+                        Trang chủ
+                    </a>
+                    <a asp-controller="Course" asp-action="Index" data-auth-required
+                       class="nav-link transition-all duration-200 text-sm font-semibold px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-700">
+                        Khóa học
+                    </a>
+                    <a href="/vocabulary" data-auth-required
+                       class="nav-link transition-all duration-200 text-sm font-semibold px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-700">
+                        Từ vựng
+                    </a>
+                    <a href="/grammar" data-auth-required
+                       class="nav-link transition-all duration-200 text-sm font-semibold px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-700">
+                        Ngữ pháp
+                    </a>
+                    <a href="/alphabet"
+                       class="nav-link transition-all duration-200 text-sm font-semibold px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-700">
+                        Bảng chữ cái
+                    </a>
+                    <a href="/overview" data-auth-required
+                       class="nav-link transition-all duration-200 text-sm font-semibold px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-700">
+                        Tổng quan
+                    </a>
+                </div>
+
+                <!-- Auth Buttons -->
+                <div class="flex items-center gap-3" id="auth-section">
+                    <button onclick="openModal('login')"
+                            class="text-sm text-white/90 hover:text-white transition-colors px-4 py-2 rounded-lg" id="nav-login-btn">
+                        Đăng nhập
+                    </button>
+                    <button onclick="openModal('register')"
+                            class="text-sm bg-white/20 hover:bg-white/30 backdrop-blur-sm border border-white/30 text-white transition-colors px-4 py-2 rounded-lg font-medium" id="nav-register-btn">
+                        Đăng ký
+                    </button>
+                    <div class="relative hidden" id="nav-notifications">
+                        <button onclick="toggleNotifications()" class="relative w-9 h-9 rounded-full border border-gray-200 bg-white hover:bg-cyan-50 flex items-center justify-center text-cyan-500 hover:text-cyan-600 transition-colors">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                            </svg>
+                            <span id="notif-count" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                        </button>
+                        <div id="notifications-menu" class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white border border-gray-200 rounded-xl shadow-xl hidden overflow-hidden" style="box-shadow:0 8px 32px rgba(130,218,230,0.18),0 2px 8px rgba(0,0,0,0.08)">
+                            <div class="px-4 py-3 border-b border-gray-100 font-bold text-gray-900 text-sm">Thông báo</div>
+                            <div id="notifications-list" class="max-h-96 overflow-y-auto">
+                                <div class="px-4 py-6 text-center text-sm text-gray-400">Đang tải...</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Profile dropdown (hidden by default) -->
+                    <div class="relative hidden" id="nav-profile">
+                        <button onclick="toggleDropdown()" class="flex items-center gap-2 text-sm text-gray-700 hover:text-gray-900">
+                            <div class="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-xs"
+                                 id="nav-avatar-wrap"
+                                 style="background:linear-gradient(135deg,#82DAE6,#0ea5e9)">
+                                <img id="nav-avatar-img" src="" alt="" class="w-full h-full object-cover hidden" />
+                                <span id="nav-avatar-initial">U</span>
+                            </div>
+                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div id="dropdown-menu" class="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-xl shadow-xl hidden" style="box-shadow:0 8px 32px rgba(130,218,230,0.18),0 2px 8px rgba(0,0,0,0.08)">
+                            <a href="/profile" class="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-t-xl">
+                                👤 Hồ sơ
+                            </a>
+                            <a href="/class" class="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50" id="nav-myclasses">
+                                🏫 Lớp học của tôi
+                            </a>
+                            <a href="/admin" class="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold hidden hover:bg-cyan-50 rounded-lg" id="nav-admin"
+                               style="color:#0e7490">
+                                ⚙️ Quản trị
+                            </a>
+                            <hr class="border-gray-100 my-1" />
+                            <button onclick="logout()" class="w-full text-left flex items-center gap-2 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 rounded-b-xl">
+                                🚪 Đăng xuất
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile menu button -->
+                <button class="md:hidden text-gray-400 hover:text-white" id="mobile-menu-btn" onclick="toggleMobileMenu()">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-gray-100 bg-white/95 backdrop-blur-xl px-4 py-3 space-y-1">
+            <a href="/" class="block text-gray-600 hover:text-gray-900 hover:bg-gray-50 px-3 py-2 rounded-lg text-sm">Trang chủ</a>
+            <a href="/courses" data-auth-required class="block text-gray-600 hover:text-gray-900 hover:bg-gray-50 px-3 py-2 rounded-lg text-sm">Khóa học</a>
+            <a href="/vocabulary" data-auth-required class="block text-gray-600 hover:text-gray-900 hover:bg-gray-50 px-3 py-2 rounded-lg text-sm">Từ vựng</a>
+            <a href="/grammar" data-auth-required class="block text-gray-600 hover:text-gray-900 hover:bg-gray-50 px-3 py-2 rounded-lg text-sm">Ngữ pháp</a>
+            <a href="/alphabet" class="block text-gray-600 hover:text-gray-900 hover:bg-gray-50 px-3 py-2 rounded-lg text-sm">Bảng chữ cái</a>
+            <a href="/overview" data-auth-required class="block text-gray-600 hover:text-gray-900 hover:bg-gray-50 px-3 py-2 rounded-lg text-sm">Tổng quan</a>
+        </div>
+    </nav>
+
+    <!-- Main content -->
+    <main class="flex-1">
+        <button type="button" id="admin-back-btn" onclick="history.length > 1 ? history.back() : location.href='/admin'"
+                class="hidden fixed z-40 bg-white border border-gray-200 text-gray-700 hover:text-cyan-700 hover:border-cyan-300 shadow-sm px-3 py-2 rounded-xl text-sm font-semibold"
+                style="top:78px;left:18px">
+            ← Quay lại
+        </button>
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-50 border-t border-gray-100 py-12 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="text-2xl">🌸</span>
+                        <span class="text-lg font-bold" style="background:linear-gradient(135deg,#82DAE6,#0ea5e9);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Fapanese</span>
+                    </div>
+                    <p class="text-gray-500 text-sm">Nền tảng học tiếng Nhật trực tuyến hàng đầu, tích hợp AI và công nghệ nhận diện giọng nói.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-gray-800 mb-3">Học tập</h4>
+                    <ul class="space-y-2 text-gray-500 text-sm">
+                        <li><a href="/courses" class="hover:text-cyan-600 transition-colors">Khóa học</a></li>
+                        <li><a href="/vocabulary" class="hover:text-cyan-600 transition-colors">Từ vựng</a></li>
+                        <li><a href="/grammar" class="hover:text-cyan-600 transition-colors">Ngữ pháp</a></li>
+                        <li><a href="/alphabet" class="hover:text-cyan-600 transition-colors">Bảng chữ cái</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-gray-800 mb-3">Liên hệ</h4>
+                    <ul class="space-y-2 text-gray-500 text-sm">
+                        <li>📧 support&#64;fapanese.com</li>
+                        <li>🌐 fapanese.com</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-200 mt-8 pt-6 text-center text-gray-400 text-sm">
+                &copy; 2025 Fapanese. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- AUTH MODAL OVERLAY                                  -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div id="auth-modal-overlay">
+        <div id="auth-modal-box" onclick="event.stopPropagation()">
+
+            <!-- ── FORM SIDE ────────────────────────────── -->
+            <div class="p-8 flex flex-col justify-center overflow-y-auto" style="max-height:95vh;">
+
+                <!-- Close button -->
+                <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors z-10">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+
+                <!-- LOGIN FORM -->
+                <div id="modal-login" class="space-y-5">
+                    <div class="text-center mb-6">
+                        <div class="text-3xl mb-2">🌸</div>
+                        <h2 class="text-2xl font-bold text-gray-900">Đăng nhập</h2>
+                        <p class="text-gray-400 text-sm mt-1">Chào mừng bạn quay lại!</p>
+                    </div>
+
+                    <div id="login-error" class="hidden bg-red-50 border border-red-200 text-red-600 rounded-xl px-4 py-3 text-sm"></div>
+
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold text-gray-500">Email</label>
+                        <input id="login-email" type="email" placeholder="abc@gmail.com" class="auth-input" />
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-semibold text-gray-500">Mật khẩu</label>
+                            <button type="button" onclick="openModal('forgot')" class="text-xs font-semibold" style="color:#0891b2">Quên mật khẩu?</button>
+                        </div>
+                        <input id="login-password" type="password" class="auth-input" />
+                    </div>
+
+                    <button onclick="handleLogin()" id="btn-login"
+                            class="w-full text-white py-3 rounded-xl font-bold text-sm transition-all hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center gap-2"
+                            style="background:linear-gradient(135deg,#82DAE6,#0ea5e9);color:#0c2a34">
+                        Đăng nhập
+                    </button>
+
+                    <p class="text-center text-sm text-gray-500">
+                        Chưa có tài khoản?
+                        <button onclick="openModal('register')" class="font-semibold ml-1" style="color:#0891b2">Đăng ký ngay</button>
+                    </p>
+                </div>
+
+                <!-- REGISTER FORM -->
+                <div id="modal-register" class="hidden space-y-4">
+                    <div class="text-center mb-4">
+                        <div class="text-3xl mb-2">🌸</div>
+                        <h2 class="text-2xl font-bold text-gray-900">Tạo tài khoản</h2>
+                    </div>
+
+                    <div id="reg-error" class="hidden bg-red-50 border border-red-200 text-red-600 rounded-xl px-4 py-3 text-sm"></div>
+
+                    <!-- Role tabs -->
+                    <div class="flex bg-gray-100 rounded-xl p-1 gap-1" id="role-tabs">
+                        <button id="tab-student" onclick="setRole('student')"
+                                class="flex-1 py-2 text-sm font-bold rounded-lg text-white transition-all"
+                                style="background:linear-gradient(135deg,#82DAE6,#0ea5e9);color:#0c2a34">
+                            👨‍🎓 Học sinh
+                        </button>
+                        <button id="tab-lecturer" onclick="setRole('lecturer')"
+                                class="flex-1 py-2 text-sm font-medium rounded-lg text-gray-400 hover:text-gray-700 transition-all">
+                            👨‍🏫 Giảng viên
+                        </button>
+                    </div>
+                    <input type="hidden" id="reg-role" value="student" />
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label class="text-xs font-semibold text-gray-500">Họ <span class="text-red-500">*</span></label>
+                            <input id="reg-lastname" type="text" placeholder="Nguyễn" class="auth-input" />
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-xs font-semibold text-gray-500">Tên <span class="text-red-500">*</span></label>
+                            <input id="reg-firstname" type="text" placeholder="Văn A" class="auth-input" />
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold text-gray-500">Email <span class="text-red-500">*</span></label>
+                        <input id="reg-email" type="email" placeholder="abc@gmail.com" class="auth-input" />
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label class="text-xs font-semibold text-gray-500">Mật khẩu <span class="text-red-500">*</span></label>
+                            <input id="reg-password" type="password" class="auth-input" />
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-xs font-semibold text-gray-500">Nhập lại <span class="text-red-500">*</span></label>
+                            <input id="reg-confirm" type="password" class="auth-input" />
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label class="text-xs font-semibold text-gray-500">Ngày sinh</label>
+                            <input id="reg-dob" type="date" class="auth-input" />
+                        </div>
+                        <!-- Campus — shown for student -->
+                        <div class="space-y-1" id="campus-field">
+                            <label class="text-xs font-semibold text-gray-500">Campus</label>
+                            <select id="reg-campus" class="auth-select">
+                                <option value="">Chọn campus</option>
+                                <option value="Quy Nhơn">Quy Nhơn</option>
+                                <option value="Hà Nội">Hà Nội</option>
+                                <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                                <option value="Đà Nẵng">Đà Nẵng</option>
+                                <option value="Cần Thơ">Cần Thơ</option>
+                            </select>
+                        </div>
+                        <!-- Expertise — shown for lecturer -->
+                        <div class="space-y-1 hidden" id="expertise-field">
+                            <label class="text-xs font-semibold text-gray-500">Trình độ</label>
+                            <input id="reg-expertise" type="text" placeholder="JLPT N3" class="auth-input" />
+                        </div>
+                    </div>
+
+                    <button onclick="handleRegister()" id="btn-register"
+                            class="w-full py-3 rounded-xl font-bold text-sm transition-all hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center gap-2"
+                            style="background:linear-gradient(135deg,#82DAE6,#0ea5e9);color:#0c2a34">
+                        Tạo tài khoản
+                    </button>
+
+                    <p class="text-center text-sm text-gray-500">
+                        Đã có tài khoản?
+                        <button onclick="openModal('login')" class="font-semibold ml-1" style="color:#0891b2">Đăng nhập</button>
+                    </p>
+                </div>
+
+                <!-- FORGOT PASSWORD -->
+                <div id="modal-forgot" class="hidden space-y-5">
+                    <div class="text-center mb-4">
+                        <div class="text-3xl mb-2">🔑</div>
+                        <h2 class="text-2xl font-bold text-gray-900">Quên mật khẩu</h2>
+                        <p class="text-gray-400 text-sm mt-1">Nhập email để nhận mã OTP</p>
+                    </div>
+                    <div id="forgot-msg" class="hidden rounded-xl px-4 py-3 text-sm"></div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold text-gray-500">Email</label>
+                        <input id="forgot-email" type="email" placeholder="abc@gmail.com" class="auth-input" />
+                    </div>
+                    <button onclick="handleForgot()" id="btn-forgot"
+                            class="w-full py-3 rounded-xl font-bold text-sm transition-all"
+                            style="background:linear-gradient(135deg,#82DAE6,#0ea5e9);color:#0c2a34">
+                        Gửi mã OTP
+                    </button>
+                    <p class="text-center text-sm text-gray-500">
+                        <button onclick="openModal('login')" class="font-semibold" style="color:#0891b2">← Quay lại đăng nhập</button>
+                    </p>
+                </div>
+            </div>
+
+            <!-- ── IMAGE SIDE ────────────────────────────── -->
+            <div id="auth-modal-img" class="relative overflow-hidden"
+                 style="background: url('/images/login.jpg') top center / cover no-repeat;">
+                <!-- Element ẩn — giữ lại để JS openModal không bị lỗi khi cập nhật text -->
+                <span id="modal-img-kana"   class="hidden"></span>
+                <span id="modal-img-title"  class="hidden"></span>
+                <span id="modal-img-desc"   class="hidden"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- FLOATING BUTTONS                                    -->
+    <!-- ═══════════════════════════════════════════════════ -->
+
+    <!-- AI Speaking button — bottom LEFT -->
+    @if ((ViewData["BodyClass"] as string)?.Contains("page-home") == true)
+    {
+    <a href="/ai-chat" id="ai-chat-btn" class="fab-btn" title="Luyện nói với AI" style="text-decoration:none">
+        <img src="~/images/AI.png" alt="AI Luyện nói" />
+    </a>
+    <span id="fab-label-ai" class="fab-label" style="left:14px">🎙️ Luyện nói AI</span>
+
+    <!-- Học ngay button — bottom RIGHT -->
+    <a href="/courses" id="hocngay-btn" class="fab-btn" title="Học ngay" style="text-decoration:none">
+        <img src="~/images/hocngay.png" alt="Học ngay" />
+    </a>
+    <span id="fab-label-hoc" class="fab-label" style="right:14px">📚 Học ngay</span>
+
+    <!-- AI CHAT POPUP — kept but hidden (replaced by /ai-chat page) -->
+    }
+    <div id="ai-chat-popup" style="display:none!important">
+        <!-- Header -->
+        <div class="flex items-center justify-between px-4 py-3 border-b border-gray-800 bg-gray-900/80">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-sm">🤖</div>
+                <div>
+                    <div class="text-white text-sm font-semibold">AI Luyện nói</div>
+                    <div class="text-gray-500 text-xs">Nói bằng tiếng Nhật, AI sẽ nhận xét</div>
+                </div>
+            </div>
+            <button onclick="toggleAiChat()" class="text-gray-500 hover:text-white transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- Messages -->
+        <div id="ai-chat-msgs">
+            <div class="chat-bubble-ai">
+                こんにちは！🌸 Tôi là AI tiếng Nhật. Hãy nói hoặc gõ một câu tiếng Nhật, tôi sẽ nhận xét ngữ pháp và cách dùng cho bạn!
+            </div>
+        </div>
+
+        <!-- Input area -->
+        <div class="border-t border-gray-800 p-3 bg-gray-900/80">
+            <div class="flex gap-2 items-center">
+                <!-- Record button -->
+                <button id="chat-record-btn" onclick="toggleChatRecord()"
+                        class="w-9 h-9 flex-shrink-0 rounded-full bg-red-600 hover:bg-red-500 flex items-center justify-center transition-colors" title="Ghi âm">
+                    <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm0 15a7 7 0 0 0 7-7h-2a5 5 0 0 1-10 0H5a7 7 0 0 0 7 7zm-1 4v-2h2v2h3v2H8v-2h3z"/>
+                    </svg>
+                </button>
+                <input id="chat-text-input" type="text" placeholder="Nhập tiếng Nhật hoặc tiếng Việt..."
+                       class="flex-1 bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-sm text-white placeholder-gray-500 outline-none focus:border-indigo-500 transition-colors"
+                       onkeydown="if(event.key==='Enter') sendChatMsg()" />
+                <button onclick="sendChatMsg()"
+                        class="w-9 h-9 flex-shrink-0 rounded-full bg-indigo-600 hover:bg-indigo-500 flex items-center justify-center transition-colors">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                </button>
+            </div>
+            <div id="chat-record-status" class="hidden text-xs text-red-400 mt-1 flex items-center gap-1">
+                <div class="w-2 h-2 bg-red-400 rounded-full animate-pulse"></div> Đang ghi âm...
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notifications -->
+    <div id="toast-container" class="fixed top-5 right-4 z-[9999] flex flex-col gap-3 pointer-events-none" style="max-width:360px;width:calc(100vw - 2rem)"></div>
+    <style>
+    @@keyframes toastIn {
+        from { opacity:0; transform:translateX(110%) scale(0.95); }
+        to   { opacity:1; transform:translateX(0) scale(1); }
+    }
+    @@keyframes toastOut {
+        from { opacity:1; transform:translateX(0) scale(1); }
+        to   { opacity:0; transform:translateX(110%) scale(0.95); }
+    }
+    @@keyframes toastProgress {
+        from { width: 100%; }
+        to   { width: 0%; }
+    }
+    .toast-item {
+        animation: toastIn 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards;
+        pointer-events: all;
+    }
+    .toast-item.closing {
+        animation: toastOut 0.3s ease-in forwards;
+    }
+    .toast-progress {
+        animation: toastProgress linear forwards;
+    }
+    </style>
+
+    <script>
+    // ── Auth helpers ───────────────────────────────────────────────
+    const TOKEN_KEY = 'fapanese_token';
+    const REFRESH_TOKEN_KEY = 'fapanese_refresh_token';
+    const USER_KEY  = 'fapanese_user';
+
+    function getToken() { return localStorage.getItem(TOKEN_KEY); }
+    function getRefreshToken() { return localStorage.getItem(REFRESH_TOKEN_KEY); }
+    function getUser() {
+        try { return JSON.parse(localStorage.getItem(USER_KEY) || 'null'); } catch { return null; }
+    }
+
+    function setAuthCookie(name, value, maxAgeSeconds) {
+        document.cookie = `${name}=${encodeURIComponent(value || '')}; path=/; max-age=${maxAgeSeconds}; samesite=lax`;
+    }
+
+    function clearAuthSession() {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(REFRESH_TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+        document.cookie = 'fapanese_access_token=; path=/; max-age=0; samesite=lax';
+    }
+
+    function saveAuthSession(authResult) {
+        const token = authResult?.AccessToken || authResult?.accessToken || authResult?.Token || authResult?.token || '';
+        const refreshToken = authResult?.RefreshToken || authResult?.refreshToken || token;
+        const expiresIn = Number(authResult?.ExpiresIn || authResult?.expiresIn || 3600);
+        const user = authResult?.User || authResult?.user || authResult;
+
+        localStorage.setItem(TOKEN_KEY, token);
+        localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+        localStorage.setItem(USER_KEY, JSON.stringify(user));
+        setAuthCookie('fapanese_access_token', token, expiresIn);
+        return { token, refreshToken, user };
+    }
+
+    async function refreshAuthToken() {
+        const refreshToken = getRefreshToken();
+        if (!refreshToken) return null;
+        const response = await fetch('/api/auth/refresh', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: refreshToken, refreshToken })
+        });
+        if (!response.ok) return null;
+        const data = await response.json();
+        const result = data?.Result || data?.result;
+        if (!result) return null;
+        return saveAuthSession(result);
+    }
+
+    /** Redirect to home if not logged in */
+    function requireAuth() {
+        const token = getToken();
+        if (!token) { window.location.href = '/Auth/Login'; return false; }
+        return true;
+    }
+
+    /** Redirect to home if not ADMIN. Returns true if OK. */
+    function requireAdmin() {
+        if (!requireAuth()) return false;
+        const user = getUser();
+        const roles = (user?.Roles || user?.roles || []).map(r => String(r || '').trim().toUpperCase());
+        const isAdmin = roles.some(r => r === 'ADMIN' || r === 'ROLE_ADMIN');
+        if (!isAdmin) {
+            showToast({ title: 'Không có quyền truy cập', subtitle: 'Trang này chỉ dành cho Quản trị viên.' }, 'error', 3000);
+            setTimeout(() => window.location.href = '/', 1500);
+            return false;
+        }
+        return true;
+    }
+
+    /** Redirect to home if not LECTURER or ADMIN. */
+    function requireLecturerOrAdmin() {
+        if (!requireAuth()) return false;
+        const user = getUser();
+        const roles = (user?.Roles || user?.roles || []).map(r => String(r || '').trim().toUpperCase());
+        const ok = roles.some(r => ['ADMIN','ROLE_ADMIN','LECTURER','ROLE_LECTURER'].includes(r));
+        if (!ok) {
+            showToast({ title: 'Không có quyền truy cập', subtitle: 'Trang này chỉ dành cho Giảng viên hoặc Quản trị viên.' }, 'error', 3000);
+            setTimeout(() => window.location.href = '/', 1500);
+            return false;
+        }
+        return true;
+    }
+
+    function logout() {
+        const token = getToken();
+        if (token) {
+            fetch('/api/auth/logout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({ token, refreshToken: getRefreshToken() })
+            }).finally(() => {
+                clearAuthSession();
+                window.location.href = '/';
+            });
+        } else {
+            clearAuthSession();
+            window.location.href = '/';
+        }
+    }
+
+    function toggleDropdown() { document.getElementById('dropdown-menu').classList.toggle('hidden'); }
+    function toggleNotifications() {
+        const menu = document.getElementById('notifications-menu');
+        menu.classList.toggle('hidden');
+        if (!menu.classList.contains('hidden')) loadNotifications();
+    }
+    function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('hidden'); }
+
+    function updateNavbar() {
+        const user  = getUser();
+        const token = getToken();
+        if (token) setAuthCookie('fapanese_access_token', token, 3600);
+        if (token && user) {
+            // Auto-fix: nếu user thiếu Id (do login cũ chưa có User trong response), tự lấy lại
+            if (!user.Id && !user.id) {
+                apiFetch('/api/users/me').then(data => {
+                    if (data?.Result) {
+                        localStorage.setItem(USER_KEY, JSON.stringify(data.Result));
+                        // Reload page để các component load lại với user đúng
+                        window.location.reload();
+                    }
+                });
+                return; // Chờ reload
+            }
+
+            document.getElementById('nav-login-btn')?.classList.add('hidden');
+            document.getElementById('nav-register-btn')?.classList.add('hidden');
+            document.getElementById('nav-profile')?.classList.remove('hidden');
+            document.getElementById('nav-notifications')?.classList.remove('hidden');
+            loadNotificationCount();
+
+            // Avatar: show image if available, else initial
+            const img = document.getElementById('nav-avatar-img');
+            const ini = document.getElementById('nav-avatar-initial');
+            if (user.AvtUrl || user.avtUrl) {
+                img.src = user.AvtUrl || user.avtUrl;
+                img.classList.remove('hidden');
+                ini.classList.add('hidden');
+            } else {
+                const name = user.Email || user.email || 'U';
+                ini.textContent = name[0].toUpperCase();
+            }
+
+            const roles = (user.Roles || user.roles || []).map(r => String(r || '').trim().toUpperCase());
+            if (roles.some(r => ['ADMIN', 'ROLE_ADMIN', 'LECTURER', 'ROLE_LECTURER'].includes(r))) {
+                document.getElementById('nav-admin')?.classList.remove('hidden');
+            }
+
+            const classLink = document.getElementById('nav-myclasses');
+            if (classLink && roles.some(r => ['LECTURER', 'ROLE_LECTURER'].includes(r))) {
+                classLink.href = '/class';
+                classLink.textContent = '🏫 Quản lý lớp học';
+            }
+        }
+    }
+
+    async function loadNotificationCount() {
+        const data = await apiFetch('/api/notifications/unread-count');
+        const count = data?.Result || 0;
+        const badge = document.getElementById('notif-count');
+        if (!badge) return;
+        badge.textContent = count > 99 ? '99+' : count;
+        badge.classList.toggle('hidden', count <= 0);
+    }
+
+    async function loadNotifications() {
+        const list = document.getElementById('notifications-list');
+        if (!list) return;
+        list.innerHTML = '<div class="px-4 py-6 text-center text-sm text-gray-400">Đang tải...</div>';
+        const data = await apiFetch('/api/notifications');
+        const items = data?.Result || [];
+        if (!items.length) {
+            list.innerHTML = '<div class="px-4 py-6 text-center text-sm text-gray-400">Chưa có thông báo</div>';
+            return;
+        }
+        list.innerHTML = items.map(n => `
+            <button onclick="openNotification(${n.Id}, '${String(n.Link || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')"
+                    class="w-full text-left px-4 py-3 border-b border-gray-50 hover:bg-cyan-50 transition-colors ${n.IsRead ? 'bg-white' : 'bg-cyan-50/50'}">
+                <div class="text-sm font-bold text-gray-900">${escapeHtml(n.Title)}</div>
+                <div class="text-xs text-gray-600 mt-1">${escapeHtml(n.Message)}</div>
+                <div class="text-[11px] text-gray-400 mt-1">${new Date(n.CreatedAt).toLocaleString('vi-VN')}</div>
+            </button>`).join('');
+    }
+
+    async function openNotification(id, link) {
+        await apiFetch(`/api/notifications/${id}/read`, { method: 'PUT' });
+        await loadNotificationCount();
+        if (link) window.location.href = link;
+    }
+
+    function escapeHtml(value) {
+        return String(value || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // ── Toast ──────────────────────────────────────────────────────
+    const _toastCfg = {
+        success: {
+            bg:     'rgba(255,255,255,0.97)',
+            border: '#82DAE6',
+            accent: '#0891b2',
+            bar:    '#82DAE6',
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`
+        },
+        error: {
+            bg:     'rgba(255,255,255,0.97)',
+            border: '#f87171',
+            accent: '#dc2626',
+            bar:    '#ef4444',
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`
+        },
+        warning: {
+            bg:     'rgba(255,255,255,0.97)',
+            border: '#fbbf24',
+            accent: '#d97706',
+            bar:    '#f59e0b',
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+        },
+        info: {
+            bg:     'rgba(255,255,255,0.97)',
+            border: '#82DAE6',
+            accent: '#0891b2',
+            bar:    '#0ea5e9',
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`
+        }
+    };
+
+    function showToast(message, type = 'success', duration = 4000) {
+        const cfg = _toastCfg[type] || _toastCfg.info;
+        const container = document.getElementById('toast-container');
+
+        const toast = document.createElement('div');
+        toast.className = 'toast-item';
+        toast.style.cssText = `
+            background: ${cfg.bg};
+            border: 1px solid ${cfg.border}44;
+            border-left: 3px solid ${cfg.border};
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            box-shadow: 0 8px 32px rgba(130,218,230,0.15), 0 2px 8px rgba(0,0,0,0.08);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        `;
+
+        toast.innerHTML = `
+            <div style="width:20px;height:20px;flex-shrink:0;color:${cfg.accent};margin-top:1px">${cfg.icon}</div>
+                <div style="flex:1;min-width:0">
+                    <div class="toast-title" style="color:#111827;font-size:13.5px;font-weight:700;line-height:1.4;font-family:'Plus Jakarta Sans',sans-serif"></div>
+                    <div class="toast-subtitle" style="color:#6b7280;font-size:12px;font-weight:400;line-height:1.4;margin-top:2px;font-family:'Plus Jakarta Sans',sans-serif"></div>
+                </div>
+            <button onclick="this.closest('.toast-item')._closeToast()" style="color:#9ca3af;font-size:16px;line-height:1;flex-shrink:0;margin-top:1px;background:none;border:none;cursor:pointer;padding:0" onmouseover="this.style.color='#374151'" onmouseout="this.style.color='#9ca3af'">&times;</button>
+            <div style="position:absolute;bottom:0;left:0;height:2px;background:${cfg.bar};border-radius:0 0 0 14px" class="toast-progress"></div>
+        `;
+
+        // Populate content
+        const parts = (typeof message === 'object') ? message : { title: message, subtitle: '' };
+        toast.querySelector('.toast-title').textContent = parts.title;
+        if (parts.subtitle) {
+            toast.querySelector('.toast-subtitle').textContent = parts.subtitle;
+        }
+
+        // Animate progress bar
+        const bar = toast.querySelector('.toast-progress');
+        bar.style.animationDuration = duration + 'ms';
+
+        // Close handler
+        const closeToast = () => {
+            toast.classList.add('closing');
+            setTimeout(() => toast.remove(), 280);
+        };
+        toast._closeToast = closeToast;
+        toast.addEventListener('click', closeToast);
+
+        container.appendChild(toast);
+        setTimeout(closeToast, duration);
+    }
+
+    // ── Custom Dialog: showAlert / showConfirm ─────────────────────
+    // Replaces native alert() and confirm() with styled modals
+    // Usage:
+    //   showAlert('Thông báo', 'Nội dung', 'warning')
+    //   const ok = await showConfirm('Tiêu đề', 'Bạn có chắc?', 'danger')
+
+    (function() {
+        // Inject dialog CSS once
+        const style = document.createElement('style');
+        style.textContent = `
+        #fap-dialog-overlay {
+            position:fixed;inset:0;z-index:99999;
+            background:rgba(8,15,40,0.55);
+            backdrop-filter:blur(8px);
+            display:flex;align-items:center;justify-content:center;padding:20px;
+        }
+        #fap-dialog-box {
+            background:#fff;border-radius:20px;
+            width:min(420px,calc(100vw - 32px));
+            box-shadow:0 24px 80px rgba(0,0,0,0.22),0 0 0 1px rgba(130,218,230,0.15);
+            overflow:hidden;
+            animation:fap-dialog-in 0.25s cubic-bezier(.34,1.56,.64,1);
+        }
+        @@keyframes fap-dialog-in {
+            from{opacity:0;transform:scale(0.92) translateY(12px)}
+            to{opacity:1;transform:scale(1) translateY(0)}
+        }
+        #fap-dialog-header {
+            padding:22px 24px 16px;
+            display:flex;align-items:flex-start;gap:14px;
+        }
+        #fap-dialog-icon-wrap {
+            width:44px;height:44px;border-radius:14px;flex-shrink:0;
+            display:flex;align-items:center;justify-content:center;font-size:22px;
+        }
+        #fap-dialog-title {
+            font-size:16px;font-weight:800;color:#111827;line-height:1.3;
+            font-family:'Plus Jakarta Sans',sans-serif;
+        }
+        #fap-dialog-msg {
+            font-size:13.5px;color:#6b7280;margin-top:4px;line-height:1.6;
+            font-family:'Plus Jakarta Sans',sans-serif;
+        }
+        #fap-dialog-footer {
+            display:flex;gap:10px;padding:0 24px 22px;justify-content:flex-end;
+        }
+        .fap-dialog-btn {
+            padding:9px 20px;border-radius:10px;font-size:13px;font-weight:700;
+            cursor:pointer;border:none;transition:all 0.15s;
+            font-family:'Plus Jakarta Sans',sans-serif;
+        }
+        .fap-dialog-btn-cancel {
+            background:#f3f4f6;color:#374151;
+            border:1.5px solid #e5e7eb;
+        }
+        .fap-dialog-btn-cancel:hover{background:#e5e7eb;}
+        .fap-dialog-btn-ok {
+            color:#fff;
+        }
+        `;
+        document.head.appendChild(style);
+    })();
+
+    function _createDialogEl(title, message, type) {
+        const configs = {
+            success : { icon:'✅', iconBg:'#f0fdf4', iconBorder:'#bbf7d0', btnBg:'linear-gradient(135deg,#10b981,#059669)', btnShadow:'rgba(16,185,129,0.3)' },
+            error   : { icon:'❌', iconBg:'#fff5f5', iconBorder:'#fecaca', btnBg:'linear-gradient(135deg,#ef4444,#dc2626)', btnShadow:'rgba(239,68,68,0.3)' },
+            danger  : { icon:'⚠️', iconBg:'#fff7ed', iconBorder:'#fed7aa', btnBg:'linear-gradient(135deg,#f97316,#ea580c)', btnShadow:'rgba(249,115,22,0.3)' },
+            warning : { icon:'⚠️', iconBg:'#fffbeb', iconBorder:'#fde68a', btnBg:'linear-gradient(135deg,#f59e0b,#d97706)', btnShadow:'rgba(245,158,11,0.3)' },
+            info    : { icon:'💡', iconBg:'#f0f9ff', iconBorder:'#bae6fd', btnBg:'linear-gradient(135deg,#0ea5e9,#0891b2)', btnShadow:'rgba(14,165,233,0.3)' },
+            confirm : { icon:'❓', iconBg:'#f0f9ff', iconBorder:'#bae6fd', btnBg:'linear-gradient(135deg,#0ea5e9,#0891b2)', btnShadow:'rgba(14,165,233,0.3)' },
+        };
+        const cfg = configs[type] || configs.info;
+        const overlay = document.createElement('div');
+        overlay.id = 'fap-dialog-overlay';
+        overlay.innerHTML = `
+        <div id="fap-dialog-box">
+            <div id="fap-dialog-header">
+                <div id="fap-dialog-icon-wrap" style="background:${cfg.iconBg};border:1.5px solid ${cfg.iconBorder}">${cfg.icon}</div>
+                <div>
+                    <div id="fap-dialog-title"></div>
+                    <div id="fap-dialog-msg"></div>
+                </div>
+            </div>
+            <div id="fap-dialog-footer"></div>
+        </div>`;
+        overlay.querySelector('#fap-dialog-title').textContent = title || '';
+        overlay.querySelector('#fap-dialog-msg').textContent   = message || '';
+        // Store config for button building
+        overlay._dialogCfg = cfg;
+        return overlay;
+    }
+
+    /**
+     * showAlert(title, message, type='info') → Promise<void>
+     * Types: 'success' | 'error' | 'warning' | 'info'
+     */
+    function showAlert(title, message, type) {
+        type = type || 'info';
+        return new Promise(resolve => {
+            document.getElementById('fap-dialog-overlay')?.remove();
+            const overlay = _createDialogEl(title, message, type);
+            const footer = overlay.querySelector('#fap-dialog-footer');
+            const cfg = overlay._dialogCfg;
+
+            const okBtn = document.createElement('button');
+            okBtn.className = 'fap-dialog-btn fap-dialog-btn-ok';
+            okBtn.style.cssText = `background:${cfg.btnBg};box-shadow:0 4px 12px ${cfg.btnShadow};min-width:90px`;
+            okBtn.textContent = 'Đồng ý';
+            okBtn.onmouseover = () => { okBtn.style.transform='translateY(-1px)';okBtn.style.boxShadow=`0 6px 18px ${cfg.btnShadow}`; };
+            okBtn.onmouseout  = () => { okBtn.style.transform='';okBtn.style.boxShadow=`0 4px 12px ${cfg.btnShadow}`; };
+            okBtn.onclick = () => { overlay.remove(); resolve(); };
+
+            footer.appendChild(okBtn);
+            document.body.appendChild(overlay);
+            okBtn.focus();
+
+            // Close on backdrop click
+            overlay.addEventListener('click', e => { if(e.target === overlay){ overlay.remove(); resolve(); } });
+            // Esc key
+            const onKey = e => { if(e.key==='Escape'||e.key==='Enter'){ overlay.remove(); resolve(); document.removeEventListener('keydown',onKey); } };
+            document.addEventListener('keydown', onKey);
+        });
+    }
+
+    /**
+     * showConfirm(title, message, type='confirm') → Promise<boolean>
+     * Resolves true if confirmed, false if cancelled.
+     * Types: 'confirm' | 'danger' | 'warning'
+     */
+    function showConfirm(title, message, type) {
+        type = type || 'confirm';
+        return new Promise(resolve => {
+            document.getElementById('fap-dialog-overlay')?.remove();
+            const overlay = _createDialogEl(title, message, type);
+            const footer = overlay.querySelector('#fap-dialog-footer');
+            const cfg = overlay._dialogCfg;
+
+            const cancelBtn = document.createElement('button');
+            cancelBtn.className = 'fap-dialog-btn fap-dialog-btn-cancel';
+            cancelBtn.textContent = 'Hủy';
+            cancelBtn.onclick = () => { overlay.remove(); resolve(false); };
+
+            const okBtn = document.createElement('button');
+            okBtn.className = 'fap-dialog-btn fap-dialog-btn-ok';
+            okBtn.style.cssText = `background:${cfg.btnBg};box-shadow:0 4px 12px ${cfg.btnShadow};min-width:90px`;
+            okBtn.textContent = (type === 'danger') ? 'Xóa' : 'Xác nhận';
+            okBtn.onmouseover = () => { okBtn.style.transform='translateY(-1px)';okBtn.style.boxShadow=`0 6px 18px ${cfg.btnShadow}`; };
+            okBtn.onmouseout  = () => { okBtn.style.transform='';okBtn.style.boxShadow=`0 4px 12px ${cfg.btnShadow}`; };
+            okBtn.onclick = () => { overlay.remove(); resolve(true); };
+
+            footer.appendChild(cancelBtn);
+            footer.appendChild(okBtn);
+            document.body.appendChild(overlay);
+            okBtn.focus();
+
+            overlay.addEventListener('click', e => { if(e.target === overlay){ overlay.remove(); resolve(false); } });
+            const onKey = e => {
+                if(e.key==='Escape'){ overlay.remove(); resolve(false); document.removeEventListener('keydown',onKey); }
+                if(e.key==='Enter') { overlay.remove(); resolve(true);  document.removeEventListener('keydown',onKey); }
+            };
+            document.addEventListener('keydown', onKey);
+        });
+    }
+
+    // ── API helper ─────────────────────────────────────────────────
+    async function apiFetch(url, options = {}) {
+        const token = getToken();
+        const headers = {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': 'Bearer ' + token } : {}),
+            ...options.headers
+        };
+        let response = await fetch(url, { ...options, headers });
+        if (response.status === 401 && getRefreshToken()) {
+            const refreshed = await refreshAuthToken();
+            if (refreshed?.token) {
+                response = await fetch(url, {
+                    ...options,
+                    headers: {
+                        ...headers,
+                        'Authorization': 'Bearer ' + refreshed.token
+                    }
+                });
+            }
+        }
+        if (response.status === 401) { clearAuthSession(); window.location.href = '/Auth/Login'; return null; }
+        return response.json();
+    }
+
+    // ── AUTH MODAL ─────────────────────────────────────────────────
+    const MODAL_CONFIG = {
+        login:    { title:'Học tiếng Nhật thông minh', desc:'Đăng nhập để bắt đầu hành trình của bạn', kana:'日' },
+        register: { title:'Tạo tài khoản miễn phí',   desc:'Tham gia cùng 500+ học viên tại Fapanese',  kana:'語' },
+        forgot:   { title:'Khôi phục mật khẩu',        desc:'Chúng tôi sẽ gửi mã OTP đến email của bạn', kana:'鍵' },
+    };
+
+    function openModal(which) {
+        // Hide all panels
+        ['login','register','forgot'].forEach(p => {
+            document.getElementById('modal-'+p).classList.add('hidden');
+        });
+        document.getElementById('modal-'+which)?.classList.remove('hidden');
+
+        // Update image side
+        const cfg = MODAL_CONFIG[which] || MODAL_CONFIG.login;
+        document.getElementById('modal-img-kana').textContent  = cfg.kana;
+        document.getElementById('modal-img-title').textContent = cfg.title;
+        document.getElementById('modal-img-desc').textContent  = cfg.desc;
+
+        document.getElementById('auth-modal-overlay').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        document.getElementById('auth-modal-overlay').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    // Chỉ đóng modal khi mousedown BẮT ĐẦU từ overlay (không phải từ trong form)
+    // Cách này tránh lỗi autofill của browser password manager kích hoạt closeModal
+    (function () {
+        let _overlayMousedownOK = false;
+        const overlay = document.getElementById('auth-modal-overlay');
+        overlay.addEventListener('mousedown', function (e) {
+            _overlayMousedownOK = (e.target === overlay);
+        });
+        overlay.addEventListener('click', function (e) {
+            if (_overlayMousedownOK && e.target === overlay) closeModal();
+            _overlayMousedownOK = false;
+        });
+    })();
+
+    // ── LOGIN ──────────────────────────────────────────────────────
+    async function handleLogin() {
+        const email    = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+        const errEl    = document.getElementById('login-error');
+        const btn      = document.getElementById('btn-login');
+
+        errEl.classList.add('hidden');
+        if (!email || !password) { errEl.textContent = 'Vui lòng nhập đầy đủ thông tin'; errEl.classList.remove('hidden'); return; }
+
+        btn.disabled = true;
+        btn.innerHTML = '<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div> Đang đăng nhập...';
+
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const raw = await res.text();
+            let data = {};
+            try {
+                data = raw ? JSON.parse(raw) : {};
+            } catch {
+                data = { message: raw };
+            }
+            const authResult = data?.Result || data?.result;
+            if (authResult?.AccessToken || authResult?.accessToken || authResult?.Token || authResult?.token) {
+                const { user } = saveAuthSession(authResult);
+                // Ưu tiên lấy User object từ response (có Id, Roles, Email đầy đủ)
+                closeModal();
+                showToast({ title: 'Đăng nhập thành công 🎉', subtitle: `Chào mừng trở lại, ${user?.FirstName || user?.Email?.split('@@')[0] || ''}!` }, 'success', 5000);
+                setTimeout(() => { updateNavbar(); window.location.reload(); }, 600);
+            } else {
+                errEl.textContent = data?.Message || data?.message || 'Email hoặc mật khẩu không đúng';
+                errEl.classList.remove('hidden');
+            }
+        } catch {
+            errEl.textContent = 'Lỗi kết nối. Vui lòng thử lại.';
+            errEl.classList.remove('hidden');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Đăng nhập';
+        }
+    }
+
+    // ── REGISTER ───────────────────────────────────────────────────
+    let currentRole = 'student';
+    function setRole(role) {
+        currentRole = role;
+        document.getElementById('reg-role').value = role;
+
+        const tabS = document.getElementById('tab-student');
+        const tabL = document.getElementById('tab-lecturer');
+        const campusF  = document.getElementById('campus-field');
+        const expertF  = document.getElementById('expertise-field');
+
+        if (role === 'student') {
+            tabS.style.background = 'linear-gradient(135deg,#82DAE6,#0ea5e9)';
+            tabS.style.color = '#0c2a34';
+            tabS.classList.remove('text-gray-400');
+            tabL.style.background = '';
+            tabL.style.color = '';
+            tabL.classList.add('text-gray-400');
+            campusF.classList.remove('hidden');
+            expertF.classList.add('hidden');
+        } else {
+            tabL.style.background = 'linear-gradient(135deg,#82DAE6,#0ea5e9)';
+            tabL.style.color = '#0c2a34';
+            tabL.classList.remove('text-gray-400');
+            tabS.style.background = '';
+            tabS.style.color = '';
+            tabS.classList.add('text-gray-400');
+            campusF.classList.add('hidden');
+            expertF.classList.remove('hidden');
+        }
+    }
+
+    async function handleRegister() {
+        const errEl = document.getElementById('reg-error');
+        const btn   = document.getElementById('btn-register');
+
+        const firstName  = document.getElementById('reg-firstname').value.trim();
+        const lastName   = document.getElementById('reg-lastname').value.trim();
+        const email      = document.getElementById('reg-email').value.trim();
+        const password   = document.getElementById('reg-password').value;
+        const confirm    = document.getElementById('reg-confirm').value;
+        const dob        = document.getElementById('reg-dob').value;
+        const campus     = document.getElementById('reg-campus')?.value || '';
+        const expertise  = document.getElementById('reg-expertise')?.value || '';
+        const role       = currentRole === 'student' ? 'STUDENT' : 'LECTURER';
+
+        errEl.classList.add('hidden');
+
+        if (!firstName || !lastName || !email || !password) {
+            errEl.textContent = 'Vui lòng điền đầy đủ thông tin bắt buộc';
+            errEl.classList.remove('hidden');
+            return;
+        }
+        if (password !== confirm) {
+            errEl.textContent = 'Mật khẩu nhập lại không khớp';
+            errEl.classList.remove('hidden');
+            return;
+        }
+        if (password.length < 8) {
+            errEl.textContent = 'Mật khẩu phải có ít nhất 8 ký tự';
+            errEl.classList.remove('hidden');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div> Đang tạo...';
+
+        try {
+            const registerPayload = {
+                email,
+                password,
+                firstName,
+                lastName,
+                roles: [role],
+                campus: role === 'STUDENT' ? (campus || null) : null,
+                expertise: role === 'LECTURER' ? (expertise || null) : null,
+                bio: '',
+                dateOfBirth: dob || null
+            };
+
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(registerPayload)
+            });
+            const raw = await res.text();
+            let data = {};
+            try {
+                data = raw ? JSON.parse(raw) : {};
+            } catch {
+                data = { message: raw };
+            }
+            if (res.ok && (data?.Code === 200 || data?.code === 200 || res.status === 200)) {
+                closeModal();
+                showToast({ title: 'Đăng ký thành công! ✨', subtitle: 'Vui lòng kiểm tra email để xác thực tài khoản.' }, 'success', 6000);
+            } else {
+                const errors = data?.Errors || data?.errors;
+                const validationMessage = errors
+                    ? Object.values(errors).flat().join(' ')
+                    : '';
+                errEl.textContent = data?.Message || data?.message || validationMessage || data?.title || 'Đăng ký thất bại. Vui lòng thử lại.';
+                errEl.classList.remove('hidden');
+            }
+        } catch {
+            errEl.textContent = 'Lỗi kết nối. Vui lòng thử lại.';
+            errEl.classList.remove('hidden');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Tạo tài khoản';
+        }
+    }
+
+    // ── FORGOT PASSWORD ────────────────────────────────────────────
+    async function handleForgot() {
+        const email  = document.getElementById('forgot-email').value.trim();
+        const msgEl  = document.getElementById('forgot-msg');
+        const btn    = document.getElementById('btn-forgot');
+
+        if (!email) { msgEl.textContent='Vui lòng nhập email'; msgEl.className='bg-red-500/10 border border-red-500/30 text-red-300 rounded-xl px-4 py-3 text-sm'; msgEl.classList.remove('hidden'); return; }
+
+        btn.disabled = true;
+        btn.textContent = 'Đang gửi...';
+
+        try {
+            const res  = await fetch('/api/auth/send-otp', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email}) });
+            const raw = await res.text();
+            let data = {};
+            try {
+                data = raw ? JSON.parse(raw) : {};
+            } catch {
+                data = { message: raw };
+            }
+            msgEl.textContent = res.ok ? 'Đã gửi OTP đến email của bạn!' : (data?.message || 'Gửi OTP thất bại');
+            msgEl.className = (res.ok ? 'bg-green-500/10 border border-green-500/30 text-green-300' : 'bg-red-500/10 border border-red-500/30 text-red-300') + ' rounded-xl px-4 py-3 text-sm';
+            msgEl.classList.remove('hidden');
+        } catch {
+            msgEl.textContent = 'Lỗi kết nối';
+            msgEl.className = 'bg-red-500/10 border border-red-500/30 text-red-300 rounded-xl px-4 py-3 text-sm';
+            msgEl.classList.remove('hidden');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Gửi mã OTP';
+        }
+    }
+
+    // ── AI CHAT ────────────────────────────────────────────────────
+    let chatRecording = false;
+    let chatRecorder  = null;
+    let chatChunks    = [];
+
+    function toggleAiChat() {
+        document.getElementById('ai-chat-popup').classList.toggle('open');
+    }
+
+    function appendChatMsg(text, isUser) {
+        const msgs = document.getElementById('ai-chat-msgs');
+        const div  = document.createElement('div');
+        div.className = isUser ? 'chat-bubble-user' : 'chat-bubble-ai';
+        div.textContent = text;
+        msgs.appendChild(div);
+        msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function appendTyping() {
+        const msgs = document.getElementById('ai-chat-msgs');
+        const div  = document.createElement('div');
+        div.className = 'chat-bubble-ai';
+        div.id = 'typing-indicator';
+        div.innerHTML = '<span style="display:inline-flex;gap:4px;align-items:center"><span style="animation:wave 0.9s ease infinite;background:#6b7280;width:6px;height:6px;border-radius:50%;display:inline-block"></span><span style="animation:wave 0.9s ease infinite 0.1s;background:#6b7280;width:6px;height:6px;border-radius:50%;display:inline-block"></span><span style="animation:wave 0.9s ease infinite 0.2s;background:#6b7280;width:6px;height:6px;border-radius:50%;display:inline-block"></span></span>';
+        msgs.appendChild(div);
+        msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    async function sendChatMsg() {
+        const input = document.getElementById('chat-text-input');
+        const text  = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        appendChatMsg(text, true);
+        appendTyping();
+
+        try {
+            const prompt = `Bạn là giáo viên tiếng Nhật thân thiện. Người dùng vừa viết/nói: "${text}". 
+Hãy:
+1. Nếu là tiếng Nhật: nhận xét ngữ pháp, phát âm (nếu có), cách dùng tự nhiên, và đề xuất cải thiện.
+2. Nếu là tiếng Việt: dịch sang tiếng Nhật và giải thích cấu trúc ngữ pháp.
+3. Luôn trả lời ngắn gọn (3-4 câu), thân thiện, dùng emoji phù hợp. Dùng tiếng Việt để giải thích.`;
+
+            const data = await apiFetch('/api/ai/grammar-explain', {
+                method: 'POST',
+                body: JSON.stringify({ Grammar: text, Example: prompt })
+            });
+
+            document.getElementById('typing-indicator')?.remove();
+            const reply = data?.Result || data?.result || 'Xin lỗi, AI đang bảo trì. Hãy thử lại sau nhé!';
+            appendChatMsg(reply, false);
+
+            // TTS for AI reply (browser)
+            if ('speechSynthesis' in window && reply) {
+                const jp = reply.match(/[\u3040-\u30ff\u4e00-\u9faf]+/g)?.join('') || '';
+                if (jp) {
+                    const utt = new SpeechSynthesisUtterance(jp);
+                    utt.lang = 'ja-JP'; utt.rate = 0.85;
+                    speechSynthesis.cancel();
+                    speechSynthesis.speak(utt);
+                }
+            }
+        } catch {
+            document.getElementById('typing-indicator')?.remove();
+            appendChatMsg('Xin lỗi, AI đang bảo trì. Hãy thử lại sau nhé! 🙏', false);
+        }
+    }
+
+    async function toggleChatRecord() {
+        if (chatRecording) {
+            // stop
+            chatRecorder?.stop();
+            chatRecording = false;
+            document.getElementById('chat-record-btn').classList.remove('bg-red-700');
+            document.getElementById('chat-record-btn').classList.add('bg-red-600');
+            document.getElementById('chat-record-status').classList.add('hidden');
+        } else {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                chatRecorder = new MediaRecorder(stream);
+                chatChunks   = [];
+                chatRecorder.ondataavailable = e => chatChunks.push(e.data);
+                chatRecorder.onstop = async () => {
+                    const blob   = new Blob(chatChunks, { type: 'audio/webm' });
+                    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    if (SR) {
+                        // browser STT
+                        appendChatMsg('🎙️ (đang nhận dạng giọng nói...)', true);
+                        // fallback: put transcript in input
+                        const sr = new SR();
+                        sr.lang = 'ja-JP'; sr.interimResults = false;
+                        sr.onresult = e => {
+                            const transcript = e.results[0]?.[0]?.transcript || '';
+                            // remove placeholder
+                            const msgs = document.getElementById('ai-chat-msgs');
+                            const last = msgs.lastElementChild;
+                            if (last?.textContent?.includes('đang nhận dạng')) last.remove();
+                            if (transcript) {
+                                document.getElementById('chat-text-input').value = transcript;
+                                sendChatMsg();
+                            }
+                        };
+                        sr.onerror = () => {
+                            const msgs = document.getElementById('ai-chat-msgs');
+                            const last = msgs.lastElementChild;
+                            if (last?.textContent?.includes('đang nhận dạng')) last.remove();
+                            appendChatMsg('Không nhận dạng được giọng nói. Hãy thử gõ.', false);
+                        };
+                        // Use blob URL for audio instead of live STT due to timing
+                        const url = URL.createObjectURL(blob);
+                        const audio = new Audio(url);
+                        sr.start();
+                    }
+                    stream.getTracks().forEach(t => t.stop());
+                };
+                chatRecorder.start();
+                chatRecording = true;
+                document.getElementById('chat-record-btn').classList.add('bg-red-700');
+                document.getElementById('chat-record-btn').classList.remove('bg-red-600');
+                document.getElementById('chat-record-status').classList.remove('hidden');
+            } catch {
+                showToast('Không thể truy cập microphone', 'error');
+            }
+        }
+    }
+
+    // ── DOMContentLoaded ───────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+        updateNavbar();
+        const adminBackBtn = document.getElementById('admin-back-btn');
+        if (adminBackBtn && location.pathname.toLowerCase().startsWith('/admin') && location.pathname.toLowerCase() !== '/admin' && location.pathname.toLowerCase() !== '/admin/dashboard') {
+            adminBackBtn.classList.remove('hidden');
+        }
+        document.addEventListener('click', e => {
+            if (!e.target.closest('#nav-profile')) {
+                document.getElementById('dropdown-menu')?.classList.add('hidden');
+            }
+            if (!e.target.closest('#nav-notifications')) {
+                document.getElementById('notifications-menu')?.classList.add('hidden');
+            }
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // If URL has ?modal=login or ?modal=register
+        const urlParams = new URLSearchParams(window.location.search);
+        const modal = urlParams.get('modal');
+        if (modal === 'login' || modal === 'register') openModal(modal);
+
+        // ── Navbar scroll (all pages) ─────────────────────────────
+        const navbar = document.getElementById('main-navbar');
+        // Enable smooth transition only after first paint (prevents flash)
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => navbar.classList.add('nav-ready'));
+        });
+        function onScroll() {
+            navbar.classList.toggle('scrolled', window.scrollY > 20);
+        }
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+    });
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

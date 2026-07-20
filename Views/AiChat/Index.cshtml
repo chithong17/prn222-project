@@ -1,0 +1,646 @@
+@{
+    ViewData["Title"] = "Luyện nói với AI — Fapanese";
+    ViewData["Description"] = "Trò chuyện và luyện tiếng Nhật với AI thông minh, nhận nhận xét ngữ pháp tức thì";
+    Layout = "_Layout";
+}
+
+@section Styles {
+<style>
+/* ─── PAGE BACKGROUND ─── */
+body { background: #f8fafc !important; }
+
+/* ─── SIDEBAR ─── */
+.ai-sidebar {
+    width: 280px; flex-shrink: 0;
+    background: #fff;
+    border-right: 1px solid #e5e7eb;
+    display: flex; flex-direction: column;
+    height: calc(100vh - 64px);
+    position: sticky; top: 64px;
+    overflow: hidden;
+}
+@@media (max-width: 768px) { .ai-sidebar { display: none; } }
+
+/* ─── MAIN CHAT AREA ─── */
+.chat-main {
+    flex: 1; display: flex; flex-direction: column;
+    height: calc(100vh - 64px);
+    overflow: hidden;
+}
+
+/* ─── MESSAGES AREA ─── */
+#messages-area {
+    flex: 1; overflow-y: auto; padding: 24px;
+    scroll-behavior: smooth;
+}
+#messages-area::-webkit-scrollbar { width: 4px; }
+#messages-area::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+
+/* ─── BUBBLE ─── */
+.bubble-wrap { display: flex; gap: 10px; margin-bottom: 20px; }
+.bubble-wrap.user { flex-direction: row-reverse; }
+
+.bubble-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; margin-top: 2px;
+}
+.bubble-avatar.ai  { background: linear-gradient(135deg,#4f46e5,#7c3aed); color: #fff; }
+.bubble-avatar.usr { background: linear-gradient(135deg,#0ea5e9,#6366f1); color: #fff; font-size: 13px; font-weight: 700; }
+
+.bubble {
+    max-width: 68%; padding: 12px 16px;
+    border-radius: 18px; font-size: 14px; line-height: 1.65;
+    position: relative;
+}
+.bubble.ai {
+    background: #fff; border: 1px solid #e5e7eb;
+    color: #111827; border-radius: 4px 18px 18px 18px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.bubble.user {
+    background: linear-gradient(135deg,#4f46e5,#6366f1);
+    color: #fff; border-radius: 18px 4px 18px 18px;
+}
+
+/* ─── TYPING DOTS ─── */
+@@keyframes blink { 0%,80%,100%{opacity:0} 40%{opacity:1} }
+.typing-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #9ca3af; animation: blink 1.2s infinite; }
+.typing-dot:nth-child(2) { animation-delay: .2s; }
+.typing-dot:nth-child(3) { animation-delay: .4s; }
+
+/* ─── FEEDBACK CARD (inside AI bubble) ─── */
+.feedback-section { margin-top: 10px; padding-top: 10px; border-top: 1px solid #f3f4f6; }
+.feedback-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.tag-correction { display: inline-block; background:#fef3c7; color:#92400e; border:1px solid #fde68a; border-radius:6px; padding:2px 8px; font-size:12px; margin:2px; }
+.tag-suggestion { display: inline-block; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; border-radius:6px; padding:2px 8px; font-size:12px; margin:2px; }
+
+/* ─── INPUT BAR ─── */
+.input-bar {
+    background: #fff; border-top: 1px solid #e5e7eb;
+    padding: 16px 20px;
+}
+.input-inner {
+    background: #f9fafb; border: 1.5px solid #e5e7eb;
+    border-radius: 16px; display: flex; align-items: center; gap: 8px;
+    padding: 8px 8px 8px 16px;
+    transition: border-color .2s;
+}
+.input-inner:focus-within { border-color: #6366f1; background: #fff; }
+#chat-input {
+    flex: 1; border: none; background: transparent; outline: none;
+    font-size: 14px; color: #111827; resize: none;
+    font-family: inherit; line-height: 1.5; max-height: 120px;
+}
+#chat-input::placeholder { color: #9ca3af; }
+
+/* ─── RECORD BUTTON ─── */
+@@keyframes pulse-red { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.5)} 50%{box-shadow:0 0 0 10px rgba(239,68,68,0)} }
+.btn-rec {
+    width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    background: #fee2e2; color: #ef4444; transition: all .2s;
+}
+.btn-rec:hover { background: #fecaca; }
+.btn-rec.recording { background: #ef4444; color: #fff; animation: pulse-red 1s infinite; }
+.btn-send {
+    width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    background: #4f46e5; color: #fff; transition: all .2s;
+}
+.btn-send:hover { background: #4338ca; transform: scale(1.05); }
+.btn-send:disabled { background: #c7d2fe; cursor: not-allowed; transform: none; }
+
+/* ─── HINT CHIPS ─── */
+.hint-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 12px; }
+.chip {
+    padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb;
+    cursor: pointer; transition: all .15s;
+}
+.chip:hover { background: #ede9fe; border-color: #a5b4fc; color: #4f46e5; }
+
+/* ─── SIDEBAR ITEMS ─── */
+.topic-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px; border-radius: 10px; cursor: pointer;
+    font-size: 13px; color: #374151; transition: all .15s;
+    border: none; background: none; width: 100%; text-align: left;
+}
+.topic-btn:hover { background: #f3f4f6; }
+.topic-btn.active { background: #ede9fe; color: #4f46e5; font-weight: 600; }
+
+/* ─── MODE BADGE ─── */
+.mode-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    letter-spacing: .05em; text-transform: uppercase;
+}
+.mode-free { background: #ecfdf5; color: #059669; }
+.mode-correct { background: #eff6ff; color: #2563eb; }
+.mode-jlpt { background: #fdf4ff; color: #9333ea; }
+
+/* ─── SCORE PILL ─── */
+.score-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0;
+}
+.score-pill.mid { background: #fffbeb; color: #d97706; border-color: #fde68a; }
+.score-pill.low { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+</style>
+}
+
+<div class="flex" style="height: calc(100vh - 64px); overflow: hidden;">
+
+    <!-- ─── SIDEBAR ─── -->
+    <div class="ai-sidebar">
+        <div class="p-4 border-b border-gray-100">
+            <div class="flex items-center gap-3 mb-1">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-xl shadow-lg shadow-indigo-200">🤖</div>
+                <div>
+                    <p class="font-bold text-gray-900 text-sm">AI Luyện nói</p>
+                    <p class="text-xs text-green-500 flex items-center gap-1 font-medium">
+                        <span class="w-1.5 h-1.5 bg-green-500 rounded-full inline-block animate-pulse"></span>Đang hoạt động
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mode selector -->
+        <div class="p-4 border-b border-gray-100">
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Chế độ luyện tập</p>
+            <div class="space-y-1">
+                <button class="topic-btn active" onclick="setMode('free', this)">
+                    <span class="text-lg">💬</span>
+                    <div class="text-left">
+                        <p class="font-semibold text-sm">Tự do</p>
+                        <p class="text-xs text-gray-400">Nói bất cứ điều gì</p>
+                    </div>
+                </button>
+                <button class="topic-btn" onclick="setMode('correct', this)">
+                    <span class="text-lg">✏️</span>
+                    <div class="text-left">
+                        <p class="font-semibold text-sm">Sửa lỗi</p>
+                        <p class="text-xs text-gray-400">Tập trung vào ngữ pháp</p>
+                    </div>
+                </button>
+                <button class="topic-btn" onclick="setMode('jlpt', this)">
+                    <span class="text-lg">📝</span>
+                    <div class="text-left">
+                        <p class="font-semibold text-sm">Ôn JLPT</p>
+                        <p class="text-xs text-gray-400">Luyện theo chủ đề thi</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick topics -->
+        <div class="p-4 flex-1 overflow-y-auto">
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Chủ đề gợi ý</p>
+            <div class="space-y-1" id="topic-list">
+                <button class="topic-btn" onclick="startTopic('Giới thiệu bản thân')">
+                    <span>👤</span> Giới thiệu bản thân
+                </button>
+                <button class="topic-btn" onclick="startTopic('Đặt đồ ăn tại nhà hàng')">
+                    <span>🍱</span> Đặt đồ ăn
+                </button>
+                <button class="topic-btn" onclick="startTopic('Hỏi đường')">
+                    <span>🗺️</span> Hỏi đường
+                </button>
+                <button class="topic-btn" onclick="startTopic('Mua sắm')">
+                    <span>🛍️</span> Mua sắm
+                </button>
+                <button class="topic-btn" onclick="startTopic('Thời tiết')">
+                    <span>🌤️</span> Thời tiết
+                </button>
+                <button class="topic-btn" onclick="startTopic('Học tập và công việc')">
+                    <span>💼</span> Học tập & Công việc
+                </button>
+                <button class="topic-btn" onclick="startTopic('Kế hoạch cuối tuần')">
+                    <span>📅</span> Kế hoạch cuối tuần
+                </button>
+                <button class="topic-btn" onclick="startTopic('Gia đình')">
+                    <span>👨‍👩‍👧</span> Gia đình
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="p-4 border-t border-gray-100 bg-gray-50">
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Phiên này</p>
+            <div class="grid grid-cols-3 gap-2 text-center">
+                <div>
+                    <p class="text-lg font-black text-indigo-600" id="stat-msgs">0</p>
+                    <p class="text-xs text-gray-400">Tin nhắn</p>
+                </div>
+                <div>
+                    <p class="text-lg font-black text-green-600" id="stat-score">—</p>
+                    <p class="text-xs text-gray-400">Điểm TB</p>
+                </div>
+                <div>
+                    <p class="text-lg font-black text-purple-600" id="stat-words">0</p>
+                    <p class="text-xs text-gray-400">Từ vựng</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── MAIN CHAT ─── -->
+    <div class="chat-main">
+
+        <!-- Chat header -->
+        <div class="bg-white border-b border-gray-100 px-6 py-3 flex items-center justify-between flex-shrink-0">
+            <div class="flex items-center gap-3">
+                <a href="javascript:history.back()" class="text-gray-400 hover:text-gray-700 transition-colors mr-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </a>
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-lg">🤖</div>
+                <div>
+                    <p class="font-bold text-gray-900 text-sm">AI Luyện nói tiếng Nhật</p>
+                    <p class="text-xs text-gray-400">Gõ hoặc nói tiếng Nhật — AI sẽ nhận xét và hỗ trợ</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="mode-badge mode-free" id="mode-badge-display">💬 Tự do</span>
+                <button onclick="clearChat()" class="text-xs text-gray-400 hover:text-gray-700 border border-gray-200 rounded-lg px-3 py-1.5 transition-all hover:bg-gray-50">
+                    🗑️ Xóa
+                </button>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        <div id="messages-area">
+            <!-- Welcome bubble -->
+            <div class="bubble-wrap">
+                <div class="bubble-avatar ai">🤖</div>
+                <div class="bubble ai">
+                    <p>こんにちは！🌸 Tôi là <strong>Fapanese AI</strong>, trợ lý luyện tiếng Nhật của bạn.</p>
+                    <div class="feedback-section">
+                        <p class="text-gray-500 text-sm mt-2">Bạn có thể:</p>
+                        <ul class="text-gray-500 text-sm mt-1 space-y-1 ml-3 list-disc">
+                            <li>Gõ một câu tiếng Nhật để tôi nhận xét ngữ pháp</li>
+                            <li>Nhấn 🎙️ để nói và tôi sẽ chuyển thành văn bản</li>
+                            <li>Chọn chủ đề từ sidebar trái để bắt đầu hội thoại</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hint chips -->
+        <div class="hint-chips" id="hint-chips">
+            <button class="chip" onclick="fillInput('こんにちは、私は学生です。')">こんにちは、私は学生です</button>
+            <button class="chip" onclick="fillInput('今日の天気はどうですか？')">今日の天気は？</button>
+            <button class="chip" onclick="fillInput('すみません、駅はどこですか？')">駅はどこですか？</button>
+            <button class="chip" onclick="fillInput('これはいくらですか？')">いくらですか？</button>
+        </div>
+
+        <!-- Input bar -->
+        <div class="input-bar flex-shrink-0">
+            <div class="input-inner">
+                <button class="btn-rec" id="rec-btn" onclick="toggleRecord()" title="Ghi âm">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm0 15a7 7 0 0 0 7-7h-2a5 5 0 0 1-10 0H5a7 7 0 0 0 7 7zm-1 4v-2h2v2h3v2H8v-2h3z"/>
+                    </svg>
+                </button>
+                <textarea id="chat-input" rows="1" placeholder="Nhập tiếng Nhật hoặc tiếng Việt... (Enter để gửi)"
+                          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}"
+                          oninput="autoResize(this)"></textarea>
+                <button class="btn-send" id="send-btn" onclick="sendMsg()">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                    </svg>
+                </button>
+            </div>
+            <div id="rec-status" class="hidden text-xs text-red-500 mt-1.5 flex items-center gap-1.5">
+                <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse inline-block"></span>
+                Đang ghi âm — nhấn lại để dừng
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+<script>
+// ─── STATE ────────────────────────────────────────────────────────
+let currentMode = 'free';
+let isRecording = false;
+let mediaRec    = null;
+let recChunks   = [];
+let msgCount    = 0;
+let totalScore  = 0;
+let scoreCount  = 0;
+let wordCount   = 0;
+
+// ─── MODE ─────────────────────────────────────────────────────────
+const MODES = {
+    free:    { label:'💬 Tự do',  badge:'mode-free',    prompt: buildPromptFree },
+    correct: { label:'✏️ Sửa lỗi', badge:'mode-correct', prompt: buildPromptCorrect },
+    jlpt:    { label:'📝 JLPT',   badge:'mode-jlpt',    prompt: buildPromptJLPT },
+};
+
+function setMode(mode, btn) {
+    currentMode = mode;
+    document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const m = MODES[mode];
+    const badge = document.getElementById('mode-badge-display');
+    badge.textContent = m.label;
+    badge.className = 'mode-badge ' + m.badge;
+}
+
+// ─── PROMPT BUILDERS ──────────────────────────────────────────────
+function buildPromptFree(userText) {
+    return `Bạn là giáo viên tiếng Nhật thân thiện tên Hana. Người dùng vừa viết/nói: "${userText}".
+Hãy:
+1. Nếu là tiếng Nhật: nhận xét ngắn về ngữ pháp và cách dùng, đề xuất cách nói tự nhiên hơn nếu cần.
+2. Nếu là tiếng Việt: dịch sang tiếng Nhật, giải thích cấu trúc ngữ pháp chính.
+Trả lời ngắn gọn (3-5 câu), thân thiện, dùng emoji phù hợp, giải thích bằng tiếng Việt.`;
+}
+
+function buildPromptCorrect(userText) {
+    return `Bạn là giáo viên tiếng Nhật nghiêm túc. Người dùng viết: "${userText}".
+Hãy:
+1. Xác định tất cả lỗi ngữ pháp (nếu có) và giải thích từng lỗi.
+2. Đưa ra câu đúng.
+3. Chấm điểm 1-10 cho câu này (chỉ viết "Điểm: X/10" ở cuối).
+Dùng tiếng Việt để giải thích.`;
+}
+
+function buildPromptJLPT(userText) {
+    return `Bạn là giám khảo JLPT. Người dùng viết: "${userText}".
+Hãy:
+1. Đánh giá câu theo tiêu chí JLPT (N5-N1).
+2. Cho biết câu này phù hợp với cấp độ nào.
+3. Chấm điểm 1-10 và giải thích.
+4. Gợi ý từ vựng/cấu trúc nâng cao hơn.
+Dùng tiếng Việt để giải thích.`;
+}
+
+// ─── SEND MESSAGE ─────────────────────────────────────────────────
+async function sendMsg() {
+    const input = document.getElementById('chat-input');
+    const text  = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    input.style.height = 'auto';
+
+    appendBubble(text, true);
+    hideChips();
+    showTyping();
+
+    msgCount++;
+    document.getElementById('stat-msgs').textContent = msgCount;
+
+    // Count Japanese words roughly
+    const jpChars = (text.match(/[\u3040-\u30ff\u4e00-\u9faf]/g) || []).length;
+    if (jpChars > 0) {
+        wordCount += Math.max(1, Math.floor(jpChars / 3));
+        document.getElementById('stat-words').textContent = wordCount;
+    }
+
+    try {
+        const data = await apiFetch('/api/ai/chat', {
+            method: 'POST',
+            body: JSON.stringify({ Text: text })
+        });
+
+        removeTyping();
+        const reply = data?.Result || data?.result || 'Xin lỗi, AI đang bảo trì. Hãy thử lại sau nhé!';
+
+        appendAIBubble(reply);
+
+        // Extract score if present
+        const scoreMatch = reply.match(/Điểm[:\s]+(\d+(?:\.\d+)?)\s*\/\s*10/i);
+        if (scoreMatch) {
+            const s = parseFloat(scoreMatch[1]);
+            totalScore += s; scoreCount++;
+            const avg = (totalScore / scoreCount).toFixed(1);
+            const el  = document.getElementById('stat-score');
+            el.textContent = avg;
+            el.className = 'text-lg font-black ' + (avg >= 8 ? 'text-green-600' : avg >= 6 ? 'text-yellow-600' : 'text-red-600');
+        }
+
+        // TTS for Japanese content in reply
+        const jpInReply = reply.match(/[\u3040-\u30ff\u4e00-\u9faf][^\n]*/g)?.[0] || '';
+        if (jpInReply && 'speechSynthesis' in window) {
+            const utt = new SpeechSynthesisUtterance(jpInReply);
+            utt.lang = 'ja-JP'; utt.rate = 0.9;
+            speechSynthesis.cancel();
+            speechSynthesis.speak(utt);
+        }
+
+    } catch (e) {
+        removeTyping();
+        appendAIBubble('Xin lỗi, AI đang bảo trì. Hãy thử lại sau nhé! 🙏');
+    }
+}
+
+// ─── TOPIC STARTER ────────────────────────────────────────────────
+function startTopic(topic) {
+    const input = document.getElementById('chat-input');
+    const prompt = `Hãy bắt đầu một cuộc hội thoại ngắn về chủ đề "${topic}" bằng tiếng Nhật. Hỏi tôi một câu để bắt đầu (kèm phiên âm romaji và nghĩa tiếng Việt).`;
+    sendAIInit(prompt, `💬 Chủ đề: ${topic}`);
+}
+
+async function sendAIInit(prompt, label) {
+    appendBubble(label, true);
+    hideChips();
+    showTyping();
+    try {
+        const data = await apiFetch('/api/ai/chat', {
+            method: 'POST',
+            body: JSON.stringify({ Text: prompt })
+        });
+        removeTyping();
+        appendAIBubble(data?.Result || data?.result || 'Hãy bắt đầu nhé!');
+    } catch {
+        removeTyping();
+        appendAIBubble('Lỗi kết nối AI. Hãy thử lại.');
+    }
+}
+
+// ─── BUBBLE HELPERS ───────────────────────────────────────────────
+function appendBubble(text, isUser) {
+    const area = document.getElementById('messages-area');
+    const wrap = document.createElement('div');
+    wrap.className = 'bubble-wrap' + (isUser ? ' user' : '');
+
+    const avt = document.createElement('div');
+    avt.className = 'bubble-avatar ' + (isUser ? 'usr' : 'ai');
+    avt.textContent = isUser ? (getUserInitial()) : '🤖';
+
+    const bub = document.createElement('div');
+    bub.className = 'bubble ' + (isUser ? 'user' : 'ai');
+    bub.textContent = text;
+
+    wrap.appendChild(avt);
+    wrap.appendChild(bub);
+    area.appendChild(wrap);
+    area.scrollTop = area.scrollHeight;
+}
+
+function appendAIBubble(text) {
+    const area = document.getElementById('messages-area');
+    const wrap = document.createElement('div');
+    wrap.className = 'bubble-wrap';
+
+    const avt = document.createElement('div');
+    avt.className = 'bubble-avatar ai';
+    avt.textContent = '🤖';
+
+    const bub = document.createElement('div');
+    bub.className = 'bubble ai';
+    // Format: bold Japanese text, convert newlines
+    bub.innerHTML = formatAIReply(text);
+
+    wrap.appendChild(avt);
+    wrap.appendChild(bub);
+    area.appendChild(wrap);
+    area.scrollTop = area.scrollHeight;
+}
+
+function formatAIReply(text) {
+    return text
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/([\u3040-\u30ff\u4e00-\u9faf\uff00-\uffef]+)/g,
+                 '<strong class="text-indigo-700 jp-text">$1</strong>')
+        .replace(/Điểm[:\s]+(\d+(?:\.\d+)?)\s*\/\s*10/gi, (m,s) => {
+            const n = parseFloat(s);
+            const cls = n>=8?'':'mid ' + (n>=6?'':'low');
+            return `<span class="score-pill ${cls}">⭐ ${s}/10</span>`;
+        })
+        .replace(/\n/g,'<br>');
+}
+
+function showTyping() {
+    const area = document.getElementById('messages-area');
+    const wrap = document.createElement('div');
+    wrap.className = 'bubble-wrap'; wrap.id = 'typing-wrap';
+    const avt = document.createElement('div');
+    avt.className = 'bubble-avatar ai'; avt.textContent = '🤖';
+    const bub = document.createElement('div');
+    bub.className = 'bubble ai'; bub.id = 'typing-bub';
+    bub.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+    wrap.appendChild(avt); wrap.appendChild(bub);
+    area.appendChild(wrap);
+    area.scrollTop = area.scrollHeight;
+}
+
+function removeTyping() {
+    document.getElementById('typing-wrap')?.remove();
+}
+
+function hideChips() {
+    document.getElementById('hint-chips').style.display = 'none';
+}
+
+function fillInput(text) {
+    const el = document.getElementById('chat-input');
+    el.value = text; el.focus();
+    autoResize(el);
+}
+
+function getUserInitial() {
+    try {
+        const u = JSON.parse(localStorage.getItem('fapanese_user') || '{}');
+        const name = u.FirstName || u.firstName || u.Email || u.email || 'U';
+        return name[0].toUpperCase();
+    } catch { return 'U'; }
+}
+
+// ─── RECORDING ────────────────────────────────────────────────────
+async function toggleRecord() {
+    const btn = document.getElementById('rec-btn');
+    const status = document.getElementById('rec-status');
+
+    if (isRecording) {
+        // Stop
+        mediaRec?.stop();
+        isRecording = false;
+        btn.classList.remove('recording');
+        status.classList.add('hidden');
+    } else {
+        // Start
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const mime   = ['audio/webm;codecs=opus','audio/webm','audio/ogg'].find(t => MediaRecorder.isTypeSupported(t)) || 'audio/webm';
+            mediaRec   = new MediaRecorder(stream, { mimeType: mime });
+            recChunks  = [];
+            mediaRec.ondataavailable = e => recChunks.push(e.data);
+            mediaRec.onstop = async () => {
+                const blob = new Blob(recChunks, { type: mime });
+                stream.getTracks().forEach(t => t.stop());
+                await transcribeAndSend(blob, mime);
+            };
+            mediaRec.start(100);
+            isRecording = true;
+            btn.classList.add('recording');
+            status.classList.remove('hidden');
+        } catch (e) {
+            showToast('Không thể truy cập microphone: ' + e.message, 'error');
+        }
+    }
+}
+
+async function transcribeAndSend(blob, mime) {
+    // Try server STT first
+    let text = '';
+    try {
+        const ext = mime.includes('webm') ? 'webm' : mime.includes('ogg') ? 'ogg' : 'mp4';
+        const fd  = new FormData();
+        fd.append('audio', blob, 'rec.' + ext);
+        const token = getToken();
+        const res = await fetch('/api/ai/transcribe', {
+            method: 'POST',
+            headers: token ? { 'Authorization': 'Bearer ' + token } : {},
+            body: fd
+        });
+        const json = await res.json();
+        text = json?.result || '';
+    } catch {}
+
+    // Fallback: browser STT
+    if (!text) {
+        text = await new Promise(resolve => {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) { resolve(''); return; }
+            const sr = new SR();
+            sr.lang = 'ja-JP'; sr.interimResults = false;
+            sr.onresult = e => resolve(e.results[0]?.[0]?.transcript || '');
+            sr.onerror  = () => resolve('');
+            sr.start();
+            setTimeout(() => { try { sr.stop(); } catch {} }, 8000);
+        });
+    }
+
+    if (text) {
+        document.getElementById('chat-input').value = text;
+        sendMsg();
+    } else {
+        showToast('Không nhận dạng được giọng nói. Hãy thử gõ.', 'warning');
+    }
+}
+
+// ─── UTILS ────────────────────────────────────────────────────────
+function clearChat() {
+    const area = document.getElementById('messages-area');
+    area.innerHTML = '';
+    msgCount = 0; totalScore = 0; scoreCount = 0; wordCount = 0;
+    document.getElementById('stat-msgs').textContent = '0';
+    document.getElementById('stat-score').textContent = '—';
+    document.getElementById('stat-words').textContent = '0';
+    document.getElementById('hint-chips').style.display = '';
+    appendAIBubble('こんにちは！🌸 Cuộc trò chuyện mới bắt đầu. Hãy nói hoặc gõ tiếng Nhật để tôi hỗ trợ bạn!');
+}
+
+function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+</script>
+}

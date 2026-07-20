@@ -1,0 +1,192 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập - Fapanese</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .fap-input {
+            width: 100%;
+            background: #f9fafb;
+            border: 1.5px solid #e5e7eb;
+            color: #111827;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .fap-input:focus { border-color: #82DAE6; box-shadow: 0 0 0 3px rgba(130,218,230,0.18); background:#fff; }
+        .fap-input::placeholder { color: #9ca3af; }
+        .fap-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #82DAE6 0%, #0ea5e9 100%);
+            color: white;
+            font-weight: 700;
+            padding: 13px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 16px rgba(130,218,230,0.4);
+        }
+        .fap-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(130,218,230,0.5); }
+        .fap-btn:active { transform: translateY(0); }
+        .fap-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    </style>
+</head>
+<body style="background:linear-gradient(135deg,#e0f7fa 0%,#f0fdff 50%,#e8f5e9 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem">
+
+    <!-- Decorative blobs -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none" style="z-index:0">
+        <div style="position:absolute;top:10%;left:5%;width:300px;height:300px;background:rgba(130,218,230,0.2);border-radius:50%;filter:blur(60px)"></div>
+        <div style="position:absolute;bottom:10%;right:5%;width:250px;height:250px;background:rgba(14,165,233,0.15);border-radius:50%;filter:blur(60px)"></div>
+    </div>
+
+    <div style="position:relative;z-index:1;width:100%;max-width:420px">
+        <!-- Card -->
+        <div style="background:#fff;border-radius:28px;padding:40px 36px;box-shadow:0 20px 60px rgba(0,0,0,0.08);border:1.5px solid rgba(130,218,230,0.3)">
+
+            <!-- Logo -->
+            <div style="text-align:center;margin-bottom:28px">
+                <a href="/" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;margin-bottom:10px">
+                    <img src="/img/logo.png" alt="Fapanese" style="height:40px;width:auto" onerror="this.style.display='none'" />
+                    <span style="font-size:22px;font-weight:800;background:linear-gradient(135deg,#0891b2,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Fapanese</span>
+                </a>
+                <p style="color:#6b7280;font-size:14px;margin:0">Chào mừng bạn trở lại! 👋</p>
+            </div>
+
+            <!-- Error alert -->
+            <div id="login-error" style="display:none;background:#fef2f2;border:1.5px solid #fecaca;color:#dc2626;border-radius:12px;padding:12px 16px;font-size:13px;margin-bottom:20px"></div>
+
+            <!-- Form -->
+            <form id="login-form" style="display:flex;flex-direction:column;gap:18px">
+                <div>
+                    <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px">Email</label>
+                    <input id="email" type="email" required placeholder="example@gmail.com" class="fap-input" />
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px">Mật khẩu</label>
+                    <div style="position:relative">
+                        <input id="password" type="password" required placeholder="••••••••" class="fap-input" style="padding-right:48px" />
+                        <button type="button" onclick="togglePassword()" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9ca3af;padding:0">
+                            <svg id="eye-icon" style="width:20px;height:20px" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div style="text-align:right;margin-top:6px">
+                        <a href="/auth/forgot-password" style="font-size:12px;color:#0891b2;text-decoration:none;font-weight:600">Quên mật khẩu?</a>
+                    </div>
+                </div>
+
+                <button type="submit" id="login-btn" class="fap-btn">Đăng nhập</button>
+            </form>
+
+            <!-- Divider -->
+            <div style="display:flex;align-items:center;gap:12px;margin:20px 0">
+                <div style="flex:1;height:1px;background:#e5e7eb"></div>
+                <span style="color:#9ca3af;font-size:12px;font-weight:500">hoặc</span>
+                <div style="flex:1;height:1px;background:#e5e7eb"></div>
+            </div>
+
+            <p style="text-align:center;color:#6b7280;font-size:14px;margin:0">
+                Chưa có tài khoản?
+                <a href="/auth/register" style="color:#0891b2;font-weight:700;text-decoration:none"> Đăng ký ngay</a>
+            </p>
+        </div>
+
+        <!-- Footer note -->
+        <p style="text-align:center;color:#9ca3af;font-size:12px;margin-top:20px">
+            🔒 Dữ liệu của bạn được bảo mật an toàn
+        </p>
+    </div>
+
+    <script>
+        const TOKEN_KEY = 'fapanese_token';
+        const REFRESH_TOKEN_KEY = 'fapanese_refresh_token';
+        const USER_KEY = 'fapanese_user';
+
+        function setAuthCookie(name, value, maxAgeSeconds) {
+            document.cookie = `${name}=${encodeURIComponent(value || '')}; path=/; max-age=${maxAgeSeconds}; samesite=lax`;
+        }
+
+        function saveAuthSession(authResult) {
+            const token = authResult?.AccessToken || authResult?.accessToken || authResult?.Token || authResult?.token || '';
+            const refreshToken = authResult?.RefreshToken || authResult?.refreshToken || token;
+            const expiresIn = Number(authResult?.ExpiresIn || authResult?.expiresIn || 3600);
+            const user = authResult?.User || authResult?.user || authResult;
+            localStorage.setItem(TOKEN_KEY, token);
+            localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+            localStorage.setItem(USER_KEY, JSON.stringify(user));
+            setAuthCookie('fapanese_access_token', token, expiresIn);
+            return { token, user };
+        }
+
+        function togglePassword() {
+            const pwd = document.getElementById('password');
+            pwd.type = pwd.type === 'password' ? 'text' : 'password';
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            const errEl = document.getElementById('login-error');
+
+            btn.disabled = true;
+            btn.textContent = 'Đang đăng nhập...';
+            errEl.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        Email: document.getElementById('email').value,
+                        Password: document.getElementById('password').value
+                    })
+                });
+                const data = await res.json();
+
+                const authResult = data.Result || data.result;
+                if (data.Code === 1000 && (authResult?.AccessToken || authResult?.accessToken || authResult?.Token || authResult?.token)) {
+                    const { token, user } = saveAuthSession(authResult);
+                    const userRes = await fetch('/api/users/me', {
+                        headers: { 'Authorization': 'Bearer ' + token }
+                    });
+                    const userData = await userRes.json();
+                    if (userData.Result) {
+                        localStorage.setItem(USER_KEY, JSON.stringify(userData.Result));
+                        const roles = (userData.Result.Roles || []).map(r => String(r || '').trim().toUpperCase());
+                        if (roles.includes('ADMIN')) window.location.href = '/admin';
+                        else window.location.href = '/';
+                    } else {
+                        const roles = (user.Roles || user.roles || []).map(r => String(r || '').trim().toUpperCase());
+                        if (roles.includes('ADMIN')) window.location.href = '/admin';
+                        else window.location.href = '/';
+                    }
+                } else {
+                    errEl.textContent = data.Message || 'Email hoặc mật khẩu không đúng';
+                    errEl.style.display = 'block';
+                }
+            } catch (err) {
+                errEl.textContent = 'Lỗi kết nối. Vui lòng thử lại.';
+                errEl.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Đăng nhập';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+@{
+    ViewData["Title"] = "Lớp học của tôi";
+    Layout = "_Layout";
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10" style="background:#f0f4f8;min-height:calc(100vh - 64px)">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Lớp học của tôi 📚</h1>
+            <p class="text-gray-500 mt-1 text-sm">Các lớp bạn đang tham gia trong học kỳ này</p>
+        </div>
+        <div class="flex items-center gap-2 text-sm text-gray-500 bg-white border border-gray-200 px-4 py-2.5 rounded-xl">
+            Tổng: <span id="class-count" class="font-bold ml-1" style="color:#0891b2">0</span> lớp
+        </div>
+    </div>
+
+    <!-- Grid -->
+    <div id="my-classes" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="col-span-3 flex flex-col items-center justify-center py-20 gap-3">
+            <div class="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin" style="border-color:#82DAE6;border-top-color:transparent"></div>
+            <p class="text-gray-400 text-sm">Đang tải lớp học...</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+async function loadMyClasses() {
+    const el = document.getElementById('my-classes');
+    const user = getUser();
+    const userId = user?.Id || user?.id;
+    const roles = (user?.Roles || user?.roles || []).map(r => String(r || '').trim().toUpperCase());
+    if (roles.some(r => ['ADMIN', 'ROLE_ADMIN', 'LECTURER', 'ROLE_LECTURER'].includes(r))) {
+        window.location.replace('/class');
+        return;
+    }
+
+    if (!user || !userId) {
+        el.innerHTML = `
+            <div class="col-span-3 text-center py-16">
+                <div class="w-16 h-16 bg-slate-800 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">🔒</div>
+                <p class="text-white font-medium mb-2">Chưa đăng nhập</p>
+                <p class="text-slate-400 text-sm">Vui lòng <button onclick="openModal('login')" class="text-cyan-400 hover:text-cyan-300 font-medium underline">đăng nhập</button> để xem lớp học</p>
+            </div>`;
+        return;
+    }
+
+    const data = await apiFetch(`/api/students/${userId}/classes`);
+    const classes = data?.Result || [];
+    document.getElementById('class-count').textContent = classes.length;
+
+    if (!classes.length) {
+        el.innerHTML = `
+            <div class="col-span-3 text-center py-20">
+                <div class="w-20 h-20 bg-slate-800 rounded-2xl flex items-center justify-center text-4xl mx-auto mb-4">📚</div>
+                <p class="text-white font-semibold text-lg mb-2">Chưa có lớp học nào</p>
+                <p class="text-slate-400 text-sm max-w-xs mx-auto">Bạn chưa được thêm vào lớp học nào. Liên hệ giảng viên để được thêm vào lớp.</p>
+            </div>`;
+        return;
+    }
+
+    el.innerHTML = classes.map(c => `
+        <div class="group bg-white border border-gray-200 rounded-2xl p-6
+                    hover:border-cyan-300 hover:-translate-y-0.5 transition-all duration-300 shadow-sm hover:shadow-md">
+            <!-- Icon + Semester -->
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl
+                            group-hover:scale-110 transition-transform"
+                     style="background:rgba(130,218,230,0.15)">
+                    🏫
+                </div>
+                <div class="flex flex-col items-end gap-1">
+                    ${c.Semester ? `<span class="text-xs px-2.5 py-1 rounded-full font-medium" style="background:#f1f5f9;color:#64748b">${c.Semester}</span>` : ''}
+                </div>
+            </div>
+
+            <!-- Info -->
+            <h3 class="text-gray-900 font-bold text-base mb-2 leading-snug">${c.ClassName || '---'}</h3>
+
+            <div class="space-y-1.5 mb-4">
+                ${c.CourseName ? `
+                <p class="text-gray-500 text-sm flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 flex-shrink-0" style="color:#82DAE6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                    ${c.CourseName}
+                </p>` : ''}
+                ${c.LecturerName ? `
+                <p class="text-gray-500 text-sm flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-violet-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                    </svg>
+                    ${c.LecturerName}
+                </p>` : ''}
+                <p class="text-gray-400 text-xs flex items-center gap-1.5 mt-1">
+                    <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    Tham gia: ${c.EnrollDate ? new Date(c.EnrollDate).toLocaleDateString('vi-VN') : '---'}
+                </p>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-2 pt-4 border-t border-gray-100">
+                <a href="/class/detail/${c.ClassCourseId}"
+                   class="flex-1 text-center text-sm py-2.5 rounded-xl transition-all font-semibold border"
+                   style="background:rgba(130,218,230,0.12);color:#0891b2;border-color:rgba(130,218,230,0.3)">
+                    📄 Xem tài liệu
+                </a>
+                <a href="/courses"
+                   class="flex-1 text-center text-sm bg-gray-50 hover:bg-gray-100 text-gray-600 hover:text-gray-800 py-2.5 rounded-xl transition-all font-semibold border border-gray-200">
+                    📚 Vào học
+                </a>
+            </div>
+        </div>
+    `).join('');
+}
+
+document.addEventListener('DOMContentLoaded', loadMyClasses);
+</script>
+}

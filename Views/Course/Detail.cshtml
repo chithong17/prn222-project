@@ -1,0 +1,322 @@
+@model Fapanese.Models.DTOs.Response.CourseResponse
+@{
+    ViewData["Title"] = Model?.CourseName ?? "Chi tiết khóa học";
+    Layout = "_Layout";
+    var courseKey = $"{Model?.Code} {Model?.CourseName}".ToLowerInvariant();
+    var courseBanner = courseKey.Contains("113")
+        ? Url.Content("~/images/jpd113.png")
+        : courseKey.Contains("123")
+            ? Url.Content("~/images/jpd123.png")
+            : courseKey.Contains("133")
+                ? Url.Content("~/images/jpd133.png")
+                : Model?.ImgUrl;
+}
+
+@section Styles {
+<style>
+.lesson-card {
+    background: #fff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 18px;
+    overflow: hidden;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+.lesson-card:hover {
+    border-color: #82DAE6;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(130,218,230,0.18);
+}
+.lesson-number {
+    background: linear-gradient(135deg, #82DAE6, #0ea5e9);
+    border-radius: 12px;
+}
+.part-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+.tab-active {
+    color: #0891b2;
+    border-bottom: 2px solid #82DAE6;
+    font-weight: 700;
+}
+.tab-inactive {
+    color: #6b7280;
+    border-bottom: 2px solid transparent;
+    font-weight: 600;
+}
+.course-hero-image {
+    aspect-ratio: 3 / 2;
+    background: linear-gradient(135deg, #ecfeff 0%, #f8fafc 100%);
+}
+.course-hero-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+</style>
+}
+
+<div class="bg-white border-b border-gray-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <a href="/course" class="inline-flex items-center text-gray-400 hover:text-gray-700 transition-colors text-sm font-semibold group">
+            <svg class="w-4 h-4 mr-1.5 group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+            Quay lại danh sách khóa học
+        </a>
+    </div>
+</div>
+
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Course Header Card -->
+    <div class="bg-white border border-gray-200 rounded-3xl overflow-hidden mb-8 shadow-sm">
+        <div class="flex flex-col md:flex-row gap-0">
+            <!-- Course Image -->
+            <div class="w-full md:w-80 flex-shrink-0 relative course-hero-image">
+                <img src="@courseBanner" alt="@Model?.CourseName" />
+            </div>
+
+            <!-- Course Info -->
+            <div class="flex-1 p-7">
+                <div class="flex flex-wrap gap-2 mb-3">
+                    <span class="text-xs font-bold px-3 py-1 rounded-full text-white" style="background:#82DAE6">@(Model?.Level ?? "N5")</span>
+                    @if (!string.IsNullOrEmpty(Model?.Code))
+                    {
+                        <span class="bg-gray-100 text-gray-600 text-xs font-semibold px-3 py-1 rounded-full">@Model.Code</span>
+                    }
+                    @if (!string.IsNullOrEmpty(Model?.Price) && Model.Price != "0")
+                    {
+                        <span class="bg-red-50 text-red-600 border border-red-200 text-xs font-bold px-3 py-1 rounded-full">@(Model.Price)đ</span>
+                    }
+                    else
+                    {
+                        <span class="bg-emerald-50 text-emerald-600 border border-emerald-200 text-xs font-bold px-3 py-1 rounded-full">Miễn phí</span>
+                    }
+                </div>
+                <h1 class="text-2xl md:text-3xl font-black text-gray-900 mb-2">@Model?.CourseName</h1>
+                <p class="text-gray-500 text-sm leading-relaxed mb-4">@Model?.Description</p>
+                <div class="flex flex-wrap gap-5 text-sm">
+                    <div class="flex items-center gap-1.5 text-gray-500">
+                        <svg class="w-4 h-4" style="color:#82DAE6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        <span><strong class="text-gray-800" id="stat-lessons">...</strong> bài học</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model?.Duration))
+                    {
+                        <div class="flex items-center gap-1.5 text-gray-500">
+                            <svg class="w-4 h-4" style="color:#82DAE6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span>@Model.Duration</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex gap-1 mb-6 border-b border-gray-200">
+        <button onclick="showTab('lessons')" id="tab-lessons" class="tab-active px-5 py-3 text-sm transition-all">
+            &#128214; Bài học
+        </button>
+        <button onclick="showTab('overview')" id="tab-overview" class="tab-inactive px-5 py-3 text-sm transition-all">
+            &#128221; Tổng quan
+        </button>
+    </div>
+
+    <!-- Lessons Panel -->
+    <div id="panel-lessons">
+        <div id="lessons-list" class="space-y-3">
+            <div class="text-center py-16">
+                <div class="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin mx-auto mb-3" style="border-color:#82DAE6;border-top-color:transparent"></div>
+                <p class="text-gray-400 text-sm">Đang tải bài học...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overview Panel -->
+    <div id="panel-overview" class="hidden">
+        <div id="overview-list" class="space-y-4">
+            <div class="text-center py-12 text-gray-400">Đang tải...</div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const courseCode = '@Model?.Code';
+    const courseId = @(Model?.Id ?? 0);
+
+    function showTab(name) {
+        ['lessons','overview'].forEach(t => {
+            document.getElementById('panel-' + t)?.classList.toggle('hidden', t !== name);
+            const btn = document.getElementById('tab-' + t);
+            if (btn) {
+                btn.className = (t === name)
+                    ? 'tab-active px-5 py-3 text-sm font-semibold transition-all'
+                    : 'tab-inactive px-5 py-3 text-sm font-semibold transition-all';
+            }
+        });
+    }
+
+    async function loadLessons() {
+        const el = document.getElementById('lessons-list');
+        try {
+            // Use courseId for reliable lesson fetch
+            const data = await apiFetch('/api/lessons/course/' + courseId);
+            const lessons = data?.Result || [];
+            document.getElementById('stat-lessons').textContent = lessons.length;
+
+            if (!lessons.length) {
+                el.innerHTML = '<div class="text-center py-16"><div class="text-5xl mb-3">&#128218;</div><p class="text-gray-500">Chưa có bài học</p></div>';
+                return;
+            }
+
+            // Sort by OrderIndex
+            lessons.sort((a, b) => (a.OrderIndex || 0) - (b.OrderIndex || 0));
+
+            el.innerHTML = lessons.map((lesson, i) => {
+                const parts = lesson.LessonParts || [];
+                const hasVocab = parts.some(p => p.Type === 'VOCABULARY');
+                const hasGrammar = parts.some(p => p.Type === 'GRAMMAR');
+                const hasQuiz = parts.some(p => p.Type === 'QUIZ');
+
+                const badges = [
+                    hasVocab ? '<span class="part-badge bg-cyan-50 text-cyan-700 border border-cyan-200">&#128218; Từ vựng</span>' : '',
+                    hasGrammar ? '<span class="part-badge bg-purple-50 text-purple-700 border border-purple-200">&#128221; Ngữ pháp</span>' : '',
+                    hasQuiz ? '<span class="part-badge bg-amber-50 text-amber-700 border border-amber-200">&#10067; Kiểm tra</span>' : ''
+                ].filter(Boolean).join('');
+
+                return `
+                <div class="lesson-card" onclick="startLesson(${lesson.Id}, '${courseCode}')" id="lesson-card-${lesson.Id}">
+                    <div class="flex items-center gap-4 p-5">
+                        <div class="lesson-number w-12 h-12 flex items-center justify-center text-white font-black text-lg flex-shrink-0">
+                            ${i + 1}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="font-bold text-gray-900 mb-1 truncate">${lesson.LessonTitle || 'Bài ' + (i + 1)}</h3>
+                            ${lesson.Description ? `<p class="text-gray-500 text-sm mb-2 line-clamp-1">${lesson.Description}</p>` : ''}
+                            <div class="flex flex-wrap gap-1.5">${badges || '<span class="text-gray-400 text-xs">Chưa có nội dung</span>'}</div>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <button onclick="event.stopPropagation(); startLesson(${lesson.Id}, '${courseCode}')"
+                                    id="btn-start-${lesson.Id}"
+                                    class="flex items-center gap-2 text-white font-bold px-4 py-2 rounded-xl text-sm transition-all"
+                                    style="background:linear-gradient(135deg,#82DAE6,#0ea5e9)">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                Bắt đầu
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Sub-parts expansion (hidden by default) -->
+                    <div class="parts-detail hidden border-t border-gray-100 bg-gray-50 px-5 py-3" id="parts-${lesson.Id}">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            ${parts.map(p => `
+                                <a href="/course/lesson/${lesson.Id}?partId=${p.Id}" class="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 bg-white hover:bg-cyan-50 border border-gray-200 hover:border-cyan-300 rounded-xl px-4 py-2.5 transition-all">
+                                    ${p.Type === 'VOCABULARY' ? '&#128218;' : p.Type === 'GRAMMAR' ? '&#128221;' : '&#10067;'}
+                                    ${p.Title || p.Type}
+                                </a>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        } catch (err) {
+            console.error(err);
+            el.innerHTML = '<div class="text-center py-12 text-red-400">Lỗi tải bài học</div>';
+        }
+    }
+
+    async function startLesson(lessonId, code) {
+        const btn = document.getElementById('btn-start-' + lessonId);
+        if (btn) {
+            btn.innerHTML = '<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div> Đang tải...';
+            btn.disabled = true;
+        }
+
+        try {
+            // Fetch lesson parts to find first vocab part
+            const data = await apiFetch('/api/lesson-parts/lesson/' + lessonId);
+            const parts = data?.Result || [];
+
+            if (!parts.length) {
+                showToast('Bài học chưa có nội dung!', 'error');
+                return;
+            }
+
+            // Prioritize VOCABULARY, then GRAMMAR, then QUIZ
+            const firstPart = parts.find(p => p.Type === 'VOCABULARY')
+                           || parts.find(p => p.Type === 'GRAMMAR')
+                           || parts[0];
+
+            window.location.href = '/course/lesson/' + lessonId + '?partId=' + firstPart.Id;
+        } catch (err) {
+            showToast('Lỗi tải bài học!', 'error');
+        } finally {
+            if (btn) {
+                btn.innerHTML = '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Bắt đầu';
+                btn.disabled = false;
+            }
+        }
+    }
+
+    async function loadOverview() {
+        const el = document.getElementById('overview-list');
+        try {
+            const data = await apiFetch('/api/overviews/course/' + courseId);
+            const overviews = data?.Result || [];
+
+            if (!overviews.length) {
+                el.innerHTML = '<div class="text-center py-12"><div class="text-5xl mb-3">&#128196;</div><p class="text-gray-500">Chưa có nội dung tổng ôn</p></div>';
+                return;
+            }
+
+            const typeConfig = {
+                SPEAKING:   { icon: '🎙️', label: 'Luyện nói',  color: 'from-red-900/30   to-gray-900', border: 'border-red-700/30',   badge: 'bg-red-600/20 text-red-300',    hover: 'hover:border-red-500/50' },
+                MIDDLE_EXAM:{ icon: '📝', label: 'Thi giữa kỳ',color: 'from-amber-900/30 to-gray-900', border: 'border-amber-700/30', badge: 'bg-amber-600/20 text-amber-300', hover: 'hover:border-amber-500/50' },
+                FINAL_EXAM: { icon: '🏆', label: 'Thi cuối kỳ',color: 'from-indigo-900/30 to-gray-900', border: 'border-indigo-700/30',badge: 'bg-indigo-600/20 text-indigo-300',hover: 'hover:border-indigo-500/50' },
+            };
+
+            el.innerHTML = overviews.map(o => {
+                const parts = o.OverviewParts || [];
+                return `
+                <div class="bg-gray-900/50 border border-gray-800 rounded-2xl overflow-hidden">
+                    <div class="p-5 border-b border-gray-800">
+                        <h3 class="font-bold text-white text-lg">${o.OverviewTitle || 'Tổng ôn'}</h3>
+                        ${o.Description ? `<p class="text-gray-400 text-sm mt-1">${o.Description}</p>` : ''}
+                    </div>
+                    <div class="p-5 grid grid-cols-1 sm:grid-cols-${Math.min(parts.length,3)} gap-3">
+                        ${parts.map(p => {
+                            const type = p.Type || p.PartType || '';
+                            const cfg  = typeConfig[type] || { icon:'📄', label: type, color:'from-gray-800 to-gray-900', border:'border-gray-700', badge:'bg-gray-700 text-gray-300', hover:'hover:border-gray-600' };
+                            return `
+                            <a href="/overview/part/${p.Id}"
+                               class="block bg-gradient-to-br ${cfg.color} border ${cfg.border} ${cfg.hover} rounded-xl p-4 transition-all hover:transform hover:-translate-y-0.5 group">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-2xl">${cfg.icon}</span>
+                                    <span class="text-xs font-semibold ${cfg.badge} px-2 py-0.5 rounded-full">${cfg.label}</span>
+                                </div>
+                                <div class="text-white font-semibold text-sm">${p.Title || cfg.label}</div>
+                                <div class="flex items-center gap-1 mt-2 text-xs text-gray-400 group-hover:text-gray-300 transition-colors">
+                                    Vào học <svg class="w-3 h-3 ml-0.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </div>
+                            </a>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+        } catch {
+            el.innerHTML = '<div class="text-center py-12 text-red-400">Lỗi tải dữ liệu</div>';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadLessons();
+        loadOverview();
+    });
+</script>
+}

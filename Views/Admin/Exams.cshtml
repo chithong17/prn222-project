@@ -1,0 +1,596 @@
+@{
+    ViewData["Title"] = "Quản lý Tổng ôn & Đề thi";
+    Layout = "_Layout";
+}
+
+@section Styles {
+<style>
+.admin-page { background: #f0f4f8; min-height: calc(100vh - 64px); }
+
+/* ── Inputs ─────────────────────────────────────────────────── */
+.f-input {
+    width: 100%; background: #fff; border: 1.5px solid #e5e7eb;
+    border-radius: 10px; padding: 9px 13px;
+    color: #111827; font-size: 0.875rem; outline: none; transition: border-color 0.2s;
+}
+.f-input:focus { border-color: #82DAE6; box-shadow: 0 0 0 3px rgba(130,218,230,0.12); }
+.f-label { font-size: 0.72rem; font-weight: 700; color: #6b7280; margin-bottom: 5px; display: block; letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* ── Exam card (list) ───────────────────────────────────────── */
+.exam-card { border: 1.5px solid #e5e7eb; border-radius: 12px; padding: 14px 16px; background: #fff; transition: all 0.15s; }
+.exam-card:hover { border-color: #d1d5db; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+
+/* ── Question item in picker ─────────────────────────────────── */
+.q-item {
+    border: 1.5px solid #e5e7eb; border-radius: 12px; padding: 12px 14px;
+    background: #fff; cursor: pointer; transition: all 0.15s;
+    display: flex; gap: 10px; align-items: flex-start;
+    position: relative;
+}
+.q-item:hover { border-color: #82DAE6; background: #f0fdff; }
+.q-item.selected { border-color: #0ea5e9; background: rgba(130,218,230,0.08); }
+.q-item .q-check {
+    width: 18px; height: 18px; border-radius: 5px; border: 2px solid #d1d5db;
+    flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+}
+.q-item.selected .q-check { background: #0ea5e9; border-color: #0ea5e9; }
+
+/* ── Preview panel ───────────────────────────────────────────── */
+.preview-panel {
+    background: #fff; border: 1.5px solid #e5e7eb; border-radius: 16px;
+    padding: 20px; position: sticky; top: 84px;
+    min-height: 200px;
+}
+
+/* ── Type badge ─────────────────────────────────────────────── */
+.type-badge {
+    display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
+    padding: 2px 8px; border-radius: 999px; text-transform: uppercase; flex-shrink: 0;
+}
+.badge-vocab   { background: rgba(130,218,230,0.15); color: #0891b2; }
+.badge-grammar { background: rgba(139,92,246,0.12); color: #7c3aed; }
+.badge-quiz    { background: rgba(245,158,11,0.12); color: #d97706; }
+.badge-tf      { background: rgba(16,185,129,0.12); color: #059669; }
+.badge-fill    { background: rgba(244,63,94,0.1);  color: #e11d48; }
+.badge-default { background: #f3f4f6; color: #6b7280; }
+
+/* ── Option pill (preview) ────────────────────────────────────── */
+.opt-pill {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 9px 12px; border-radius: 10px;
+    border: 1.5px solid #e5e7eb; font-size: 13px; font-weight: 500;
+    color: #374151; background: #f9fafb; transition: all 0.1s;
+}
+.opt-pill.correct { border-color: #10b981; background: #f0fdf4; color: #065f46; }
+.opt-pill.user-wrong { border-color: #ef4444; background: #fff5f5; color: #991b1b; }
+
+/* ── Selected summary bar ────────────────────────────────────── */
+#selected-bar {
+    background: linear-gradient(135deg, rgba(14,165,233,0.07), rgba(130,218,230,0.07));
+    border: 1.5px solid rgba(130,218,230,0.35);
+    border-radius: 12px; padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap-8px;
+}
+
+/* ── Delete small btn ────────────────────────────────────────── */
+.btn-del-sm {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 10px; border-radius: 7px; font-size: 0.7rem; font-weight: 700;
+    cursor: pointer; border: 1px solid #fecaca; background: #fef2f2; color: #ef4444;
+    transition: all 0.15s;
+}
+.btn-del-sm:hover { background: #fee2e2; transform: translateY(-1px); }
+
+/* ── Section card ────────────────────────────────────────────── */
+.section-card { background: #fff; border: 1.5px solid #e5e7eb; border-radius: 20px; padding: 20px; }
+
+/* ── Scrollable question list ─────────────────────────────────── */
+#question-list { max-height: 420px; overflow-y: auto; padding-right: 4px; }
+#question-list::-webkit-scrollbar { width: 4px; }
+#question-list::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+#question-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+/* ── Selected chips ─────────────────────────────────────────── */
+.sel-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(14,165,233,0.1); border: 1px solid rgba(14,165,233,0.3);
+    border-radius: 999px; padding: 2px 8px 2px 10px;
+    font-size: 11px; font-weight: 700; color: #0284c7; max-width: 180px;
+}
+.sel-chip button { background: none; border: none; cursor: pointer; color: #0284c7; padding: 0; line-height: 1; }
+</style>
+}
+
+<div class="admin-page px-4 sm:px-6 lg:px-8 py-8">
+  <div class="max-w-7xl mx-auto">
+
+    <!-- Header -->
+    <div class="mb-6">
+      <div class="flex items-center gap-3 mb-1">
+        <div class="w-1 h-8 rounded-full" style="background:linear-gradient(135deg,#82DAE6,#0ea5e9)"></div>
+        <h1 class="text-2xl font-black text-gray-900">Quản lý Tổng ôn &amp; Đề thi</h1>
+      </div>
+      <p class="text-sm text-gray-500 ml-4">Tạo đề Middle / Final và chọn câu hỏi từ ngân hàng — xem trước nội dung câu hỏi trước khi thêm.</p>
+    </div>
+
+    <!-- ═══ TOP ROW: Context + Create Exam ═══ -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-5 mb-5">
+
+      <!-- Context selectors -->
+      <div class="section-card shadow-sm">
+        <h2 class="text-sm font-black text-gray-700 uppercase tracking-widest mb-4 flex items-center gap-2">
+          <svg class="w-4 h-4 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          Ngữ cảnh
+        </h2>
+        <div class="space-y-3">
+          <div>
+            <label class="f-label">Khóa học</label>
+            <select id="course-sel" onchange="loadOverviews()" class="f-input" style="appearance:none;cursor:pointer"></select>
+          </div>
+          <div>
+            <label class="f-label">Tổng ôn</label>
+            <select id="overview-sel" onchange="loadParts()" class="f-input" style="appearance:none;cursor:pointer"></select>
+          </div>
+          <div>
+            <label class="f-label">Phần tổng ôn</label>
+            <select id="part-sel" onchange="loadExams()" class="f-input" style="appearance:none;cursor:pointer"></select>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-gray-100 space-y-3">
+          <div>
+            <label class="f-label">Tạo tổng ôn mới</label>
+            <div class="flex gap-2">
+              <input id="overview-title" placeholder="Tên tổng ôn..." class="f-input flex-1 text-sm" />
+              <button onclick="createOverview()" class="flex-shrink-0 text-white font-bold text-xs px-3 py-2 rounded-lg transition-all" style="background:linear-gradient(135deg,#82DAE6,#0ea5e9)">Tạo</button>
+            </div>
+          </div>
+          <div>
+            <label class="f-label">Tạo phần mới</label>
+            <div class="flex gap-2">
+              <input id="part-title" placeholder="Tên phần..." class="f-input flex-1 text-sm" />
+              <button onclick="createPart()" class="flex-shrink-0 text-white font-bold text-xs px-3 py-2 rounded-lg transition-all" style="background:linear-gradient(135deg,#a78bfa,#7c3aed)">Tạo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Create exam form -->
+      <div class="lg:col-span-3 section-card shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-sm font-black text-gray-700 uppercase tracking-widest flex items-center gap-2">
+            <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Tạo đề thi
+          </h2>
+          <button onclick="saveExam()"
+                  class="inline-flex items-center gap-2 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
+                  style="background:linear-gradient(135deg,#f43f5e,#e11d48);box-shadow:0 4px 14px rgba(225,29,72,0.25)">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            Lưu đề thi
+          </button>
+        </div>
+
+        <!-- Form fields -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+          <div>
+            <label class="f-label">Loại đề</label>
+            <select id="exam-kind" class="f-input" style="appearance:none;cursor:pointer">
+              <option value="middle">Giữa kỳ (Middle)</option>
+              <option value="final">Cuối kỳ (Final)</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <label class="f-label">Tên đề thi</label>
+            <input id="exam-title" placeholder="VD: Đề thi giữa kỳ N5..." class="f-input" />
+          </div>
+          <div>
+            <label class="f-label">Năm học</label>
+            <input id="exam-year" type="number" value="2026" class="f-input" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="f-label">Học kỳ</label>
+            <input id="exam-semester" placeholder="VD: Học kỳ 1" class="f-input" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="f-label">Tìm câu hỏi</label>
+            <div class="relative">
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+              <input id="question-search" oninput="renderQuestions()" placeholder="Tìm theo nội dung, loại..." class="f-input pl-8" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected bar -->
+        <div id="selected-bar" class="mb-3">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-cyan-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            <span class="text-sm font-bold text-cyan-700">Đã chọn <span id="selected-count" class="text-rose-600">0</span> câu hỏi</span>
+          </div>
+          <div id="selected-chips" class="flex flex-wrap gap-1.5 mt-2 empty:hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ BOTTOM ROW: Question picker + Preview + Exam lists ═══ -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
+
+      <!-- Question picker -->
+      <div class="section-card shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-black text-gray-700 uppercase tracking-widest flex items-center gap-2">
+            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Ngân hàng câu hỏi
+          </h2>
+          <button onclick="toggleQImport()" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg border transition-all" style="border-color:#bae6fd;background:#f0f9ff;color:#0369a1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            Import Excel
+          </button>
+        </div>
+
+        <!-- Import panel for questions -->
+        <div id="q-import-panel" class="hidden mb-3 p-3 rounded-xl border" style="background:#f0f9ff;border-color:#bae6fd">
+          <div class="text-xs font-bold text-cyan-900 mb-1">Import câu hỏi từ Excel</div>
+          <div class="text-xs text-cyan-700 mb-2">Cột: Content | Category | QuestionType | OptionA | OptionB | OptionC | OptionD | CorrectAnswer | FillAnswer — Dòng 1 là tiêu đề</div>
+          <div class="flex items-center gap-2">
+            <input type="file" id="q-import-file" accept=".xlsx" style="flex:1;font-size:12px;border:1.5px solid #bae6fd;border-radius:8px;padding:5px 8px;background:#fff" />
+            <button onclick="importQuestions()" class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-lg text-white" style="background:linear-gradient(135deg,#0ea5e9,#0891b2);white-space:nowrap">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              Nhập
+            </button>
+            <a href="#" onclick="downloadQTemplate(event)" class="text-xs text-cyan-700 underline font-semibold whitespace-nowrap">Mẫu</a>
+          </div>
+          <div id="q-import-result" class="mt-2 hidden"></div>
+        </div>
+
+        <p class="text-xs text-gray-400 mb-3">Click câu hỏi để xem trước · Tick checkbox để chọn</p>
+        <div id="question-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Preview panel -->
+      <div class="section-card shadow-sm">
+        <h2 class="text-sm font-black text-gray-700 uppercase tracking-widest mb-4 flex items-center gap-2">
+          <svg class="w-4 h-4 text-violet-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          Xem trước câu hỏi
+        </h2>
+        <div id="preview-pane">
+          <div class="flex flex-col items-center justify-center py-12 text-center text-gray-400">
+            <svg class="w-12 h-12 mb-3 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            <p class="text-sm font-semibold">Click vào câu hỏi để xem nội dung</p>
+            <p class="text-xs mt-1">Hiển thị đáp án, loại câu hỏi và các lựa chọn</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exam lists -->
+      <div class="space-y-4">
+        <div class="section-card shadow-sm">
+          <h2 class="text-sm font-black text-gray-700 uppercase tracking-widest mb-3 flex items-center gap-2">
+            <span class="px-2 py-0.5 text-xs font-black rounded-full bg-blue-50 text-blue-600 border border-blue-200">Middle</span>
+            Đề thi giữa kỳ
+          </h2>
+          <div id="middle-list" class="space-y-2"></div>
+        </div>
+        <div class="section-card shadow-sm">
+          <h2 class="text-sm font-black text-gray-700 uppercase tracking-widest mb-3 flex items-center gap-2">
+            <span class="px-2 py-0.5 text-xs font-black rounded-full bg-rose-50 text-rose-600 border border-rose-200">Final</span>
+            Đề thi cuối kỳ
+          </h2>
+          <div id="final-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+<script>
+let courses=[], overviews=[], parts=[], questions=[], selectedQuestions=new Set(), previewId=null;
+
+// ── Init ───────────────────────────────────────────────────────
+async function initExams() {
+  if (!requireLecturerOrAdmin()) return;
+  const [courseData, questionData] = await Promise.all([apiFetch('/api/courses'), apiFetch('/api/questions')]);
+  courses  = courseData?.Result  || [];
+  questions = questionData?.Result || [];
+  document.getElementById('course-sel').innerHTML = courses.map(c =>
+    `<option value="${c.Id}">${esc(c.CourseName)}</option>`).join('');
+  renderQuestions();
+  await loadOverviews();
+}
+
+// ── Overviews & Parts ──────────────────────────────────────────
+async function loadOverviews() {
+  const courseId = document.getElementById('course-sel').value;
+  if (!courseId) return;
+  const data = await apiFetch(`/api/overviews/course/${courseId}`);
+  overviews = data?.Result || [];
+  document.getElementById('overview-sel').innerHTML = overviews.map(o =>
+    `<option value="${o.Id}">${esc(o.OverviewTitle || 'Tổng ôn')}</option>`).join('');
+  await loadParts();
+}
+
+async function loadParts() {
+  const overviewId = document.getElementById('overview-sel').value;
+  if (!overviewId) { parts=[]; document.getElementById('part-sel').innerHTML=''; await loadExams(); return; }
+  const data = await apiFetch(`/api/overviews/${overviewId}/parts`);
+  parts = data?.Result || [];
+  document.getElementById('part-sel').innerHTML = parts.map(p =>
+    `<option value="${p.Id}">${esc(p.Title || 'Phần')} (${esc(p.Type || '')})</option>`).join('');
+  await loadExams();
+}
+
+async function createOverview() {
+  const title = document.getElementById('overview-title').value.trim();
+  const courseId = Number(document.getElementById('course-sel').value);
+  if (!title || !courseId) { showToast('Nhập tên tổng ôn và chọn khóa học', 'error'); return; }
+  const data = await apiFetch('/api/overviews', { method:'POST', body: JSON.stringify({ CourseId: courseId, OverviewTitle: title, Description: '' }) });
+  if (data?.Code === 1000) { document.getElementById('overview-title').value=''; showToast('Đã tạo tổng ôn', 'success'); await loadOverviews(); }
+  else showToast(data?.Message || 'Lỗi tạo tổng ôn', 'error');
+}
+
+async function createPart() {
+  const title = document.getElementById('part-title').value.trim();
+  const overviewId = Number(document.getElementById('overview-sel').value);
+  if (!title || !overviewId) { showToast('Nhập tên phần và chọn tổng ôn', 'error'); return; }
+  const data = await apiFetch('/api/overviews/parts', { method:'POST', body: JSON.stringify({ OverviewId: overviewId, Title: title, Type: 'EXAM' }) });
+  if (data?.Code === 1000) { document.getElementById('part-title').value=''; showToast('Đã tạo phần', 'success'); await loadParts(); }
+  else showToast(data?.Message || 'Lỗi tạo phần', 'error');
+}
+
+// ── Question rendering ─────────────────────────────────────────
+function getTypeBadge(q) {
+  const t = (q.QuestionType || '').toUpperCase();
+  if (t.includes('TRUE')) return ['TF', 'badge-tf'];
+  if (t === 'FILL' || t === 'FILL_IN_BLANK') return ['Điền', 'badge-fill'];
+  const cat = (q.Category || '').toUpperCase();
+  if (cat.includes('VOCAB')) return ['Từ vựng', 'badge-vocab'];
+  if (cat.includes('GRAMMAR')) return ['Ngữ pháp', 'badge-grammar'];
+  return [q.QuestionType || 'MC', 'badge-default'];
+}
+
+function renderQuestions() {
+  const q = (document.getElementById('question-search')?.value || '').toLowerCase();
+  const rows = questions.filter(x => [x.Content, x.Category, x.QuestionType].join(' ').toLowerCase().includes(q));
+
+  document.getElementById('question-list').innerHTML = rows.length
+    ? rows.map(x => {
+        const [typeLabel, typeCls] = getTypeBadge(x);
+        const sel = selectedQuestions.has(x.Id);
+        return `
+        <div class="q-item${sel ? ' selected' : ''}" onclick="previewQuestion(${x.Id})" id="qi-${x.Id}">
+          <div class="q-check" onclick="event.stopPropagation();toggleQuestion(${x.Id}, !selectedQuestions.has(${x.Id}))" title="Chọn câu này">
+            ${sel ? `<svg width="10" height="10" fill="none" stroke="#fff" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>` : ''}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-gray-900 text-sm font-semibold leading-snug line-clamp-2 mb-1.5">${esc(x.Content || '')}</div>
+            <div class="flex items-center gap-2">
+              <span class="type-badge ${typeCls}">${typeLabel}</span>
+              ${x.Category ? `<span class="text-xs text-gray-400">${esc(x.Category)}</span>` : ''}
+            </div>
+          </div>
+          <svg class="w-4 h-4 text-gray-300 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+        </div>`;
+      }).join('')
+    : '<div class="text-sm text-gray-400 text-center py-6">Không tìm thấy câu hỏi nào</div>';
+
+  updateSelectedUI();
+}
+
+function toggleQuestion(id, add) {
+  if (add) selectedQuestions.add(id);
+  else selectedQuestions.delete(id);
+  renderQuestions();
+  if (previewId === id) previewQuestion(id); // refresh preview check state
+}
+
+// ── Question preview ───────────────────────────────────────────
+function previewQuestion(id) {
+  previewId = id;
+  const q = questions.find(x => x.Id === id);
+  if (!q) return;
+
+  const [typeLabel, typeCls] = getTypeBadge(q);
+  const opts = ['A','B','C','D'].filter(k => q['Option' + k]);
+  const correct = (q.CorrectAnswer || q.Answer || '').trim();
+  const isTF  = (q.QuestionType || '').toUpperCase().includes('TRUE');
+  const isFill = (q.QuestionType || '').toUpperCase() === 'FILL' || (q.QuestionType || '').toUpperCase() === 'FILL_IN_BLANK';
+  const isSel = selectedQuestions.has(id);
+
+  let optionsHtml = '';
+  if (isTF) {
+    optionsHtml = ['True','False'].map(v => {
+      const isC = correct.toLowerCase() === v.toLowerCase();
+      return `<div class="opt-pill${isC ? ' correct' : ''}">
+        <span class="font-black text-xs w-5 flex-shrink-0" style="color:${isC?'#059669':'#9ca3af'}">${v === 'True' ? '✓' : '✗'}</span>
+        <span>${v === 'True' ? 'Đúng' : 'Sai'}</span>
+        ${isC ? `<span class="ml-auto text-xs font-bold text-emerald-600 flex-shrink-0">Đáp án đúng</span>` : ''}
+      </div>`;
+    }).join('');
+  } else if (isFill) {
+    optionsHtml = `
+      <div class="bg-emerald-50 border border-emerald-200 rounded-10px px-4 py-3 text-sm">
+        <span class="text-xs font-bold text-emerald-600 block mb-1">Đáp án đúng</span>
+        <span class="font-bold text-emerald-800 text-base">${esc(correct || '(chưa có đáp án)')}</span>
+      </div>`;
+  } else {
+    optionsHtml = opts.map(k => {
+      const text = q['Option' + k];
+      const isC = correct.toUpperCase() === k.toUpperCase();
+      return `<div class="opt-pill${isC ? ' correct' : ''}">
+        <span class="font-black text-sm flex-shrink-0" style="color:${isC?'#059669':'#9ca3af'};min-width:18px">${k}.</span>
+        <span class="flex-1">${esc(text)}</span>
+        ${isC ? `<svg class="w-4 h-4 flex-shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>` : ''}
+      </div>`;
+    }).join('');
+    if (!opts.length && !isFill && !isTF)
+      optionsHtml = `<p class="text-gray-400 text-sm italic">Chưa có lựa chọn</p>`;
+  }
+
+  document.getElementById('preview-pane').innerHTML = `
+    <div>
+      <!-- Meta -->
+      <div class="flex items-center gap-2 mb-3 flex-wrap">
+        <span class="type-badge ${typeCls}">${typeLabel}</span>
+        ${q.Category ? `<span class="text-xs text-gray-400 font-medium">${esc(q.Category)}</span>` : ''}
+        <span class="ml-auto text-xs font-semibold px-2 py-0.5 rounded-full ${isSel?'bg-cyan-100 text-cyan-700 border border-cyan-200':'bg-gray-100 text-gray-500'}">
+          ${isSel ? '✓ Đã chọn' : 'Chưa chọn'}
+        </span>
+      </div>
+
+      <!-- Question content -->
+      <div class="bg-gray-50 border border-gray-200 rounded-12px p-4 mb-4">
+        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Nội dung câu hỏi</p>
+        <p class="text-gray-900 font-semibold text-sm leading-relaxed">${esc(q.Content || '(Không có nội dung)')}</p>
+      </div>
+
+      <!-- Options -->
+      <div class="space-y-2 mb-4">
+        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Lựa chọn &amp; đáp án</p>
+        ${optionsHtml}
+      </div>
+
+      <!-- Add/Remove button -->
+      <button onclick="toggleQuestion(${id}, ${!isSel})"
+              class="w-full py-2.5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2"
+              style="${isSel
+                ? 'background:#fef2f2;color:#ef4444;border:1.5px solid #fecaca'
+                : 'background:linear-gradient(135deg,rgba(130,218,230,0.15),rgba(14,165,233,0.1));color:#0284c7;border:1.5px solid rgba(14,165,233,0.3)'}">
+        ${isSel
+          ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg> Bỏ chọn`
+          : `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg> Thêm vào đề thi`}
+      </button>
+    </div>`;
+}
+
+function updateSelectedUI() {
+  document.getElementById('selected-count').textContent = selectedQuestions.size;
+  const chips = [...selectedQuestions].map(id => {
+    const q = questions.find(x => x.Id === id);
+    if (!q) return '';
+    const short = (q.Content || '').slice(0, 30) + ((q.Content||'').length > 30 ? '…' : '');
+    return `<span class="sel-chip">${esc(short)}<button onclick="toggleQuestion(${id},false)" title="Bỏ chọn">
+      <svg width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button></span>`;
+  });
+  document.getElementById('selected-chips').innerHTML = chips.join('');
+}
+
+// ── Save exam ──────────────────────────────────────────────────
+async function saveExam() {
+  const kind     = document.getElementById('exam-kind').value;
+  const partId   = Number(document.getElementById('part-sel').value);
+  const title    = document.getElementById('exam-title').value.trim();
+  const year     = Number(document.getElementById('exam-year').value || new Date().getFullYear());
+  const semester = document.getElementById('exam-semester').value.trim();
+  if (!partId || !title || selectedQuestions.size === 0) {
+    showToast('Chọn phần tổng ôn, nhập tên đề và chọn ít nhất 1 câu hỏi', 'error'); return;
+  }
+  const body = { OverviewPartId: partId, ExamTitle: title, Semester: semester, Type: kind.toUpperCase(), Year: year, QuestionIds: Array.from(selectedQuestions) };
+  const data = await apiFetch(`/api/exams/${kind}`, { method:'POST', body: JSON.stringify(body) });
+  if (data?.Code === 1000) {
+    showToast('Đã lưu đề thi thành công', 'success');
+    document.getElementById('exam-title').value = '';
+    selectedQuestions.clear();
+    renderQuestions();
+    await loadExams();
+  } else showToast(data?.Message || 'Lỗi lưu đề thi', 'error');
+}
+
+// ── Load & render exam lists ───────────────────────────────────
+async function loadExams() {
+  const partId = document.getElementById('part-sel').value;
+  const empty  = '<div class="text-sm text-gray-400 py-2">Chưa có đề thi</div>';
+  if (!partId) {
+    document.getElementById('middle-list').innerHTML = '<div class="text-sm text-gray-400 py-2">Chọn phần tổng ôn để xem</div>';
+    document.getElementById('final-list').innerHTML  = '<div class="text-sm text-gray-400 py-2">Chọn phần tổng ôn để xem</div>';
+    return;
+  }
+  const [mid, fin] = await Promise.all([apiFetch(`/api/exams/middle/${partId}`), apiFetch(`/api/exams/final/${partId}`)]);
+  renderExamList('middle-list', mid?.Result || [], 'middle');
+  renderExamList('final-list',  fin?.Result || [], 'final');
+}
+
+function renderExamList(id, rows, kind) {
+  document.getElementById(id).innerHTML = rows.length ? rows.map(e => `
+    <div class="exam-card">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex-1 min-w-0">
+          <div class="font-bold text-gray-900 text-sm truncate">${esc(e.ExamTitle || 'Đề thi')}</div>
+          <div class="flex items-center gap-2 mt-1 flex-wrap">
+            ${e.Semester ? `<span class="text-xs text-gray-500">${esc(e.Semester)}</span>` : ''}
+            ${e.Year     ? `<span class="text-xs text-gray-400">· ${e.Year}</span>` : ''}
+            <span class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+              ${e.Questions?.length || 0} câu
+            </span>
+          </div>
+        </div>
+        <button onclick="deleteExam('${kind}',${e.Id})" class="btn-del-sm flex-shrink-0">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          Xóa
+        </button>
+      </div>
+    </div>`).join('') : '<div class="text-sm text-gray-400 py-2">Chưa có đề thi</div>';
+}
+
+async function deleteExam(kind, id) {
+  const ok = await showConfirm('Xóa đề thi', 'Hành động này không thể hoàn tác. Bạn có chắc?', 'danger');
+  if (!ok) return;
+  const data = await apiFetch(`/api/exams/${kind}/${id}`, { method:'DELETE' });
+  if (data?.Code === 1000) { showToast('Đã xóa đề thi', 'success'); await loadExams(); }
+  else showToast(data?.Message || 'Lỗi xóa đề thi', 'error');
+}
+
+function esc(v){ return String(v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+// ── Question import ────────────────────────────────────────────
+function toggleQImport() {
+    const panel = document.getElementById('q-import-panel');
+    panel.classList.toggle('hidden');
+    document.getElementById('q-import-result').classList.add('hidden');
+}
+
+async function importQuestions() {
+    const fi = document.getElementById('q-import-file');
+    if (!fi.files.length) { showToast('Chọn file Excel trước', 'error'); return; }
+    const fd = new FormData();
+    fd.append('file', fi.files[0]);
+    const token = getToken();
+    const res = await fetch('/api/questions/import-excel', {
+        method: 'POST',
+        headers: token ? { 'Authorization': 'Bearer ' + token } : {},
+        body: fd
+    });
+    const data = await res.json();
+    const resultEl = document.getElementById('q-import-result');
+    resultEl.classList.remove('hidden');
+    if (data?.Code === 1000) {
+        const { Imported, Errors } = data.Result;
+        resultEl.innerHTML = `<div style="color:#16a34a;font-weight:700;font-size:12px">✅ Đã import ${Imported} câu hỏi!${Errors?.length ? ' (có ' + Errors.length + ' lỗi)' : ''}</div>`;
+        showToast(`Import thành công ${Imported} câu hỏi`, 'success');
+        fi.value = '';
+        // Reload question bank
+        const qData = await apiFetch('/api/questions');
+        questions = qData?.Result || [];
+        renderQuestions();
+    } else {
+        resultEl.innerHTML = `<div style="color:#dc2626;font-weight:700;font-size:12px">❌ ${data?.Message || 'Lỗi import'}</div>`;
+        showToast(data?.Message || 'Lỗi import', 'error');
+    }
+}
+
+function downloadQTemplate(e) {
+    e.preventDefault();
+    const header = 'Content,Category,QuestionType,OptionA,OptionB,OptionC,OptionD,CorrectAnswer,FillAnswer';
+    const sample = 'そこ là gì?,VOCAB,MULTIPLE_CHOICE,Chỗ đó,Chỗ này,Chỗ kia,Không đáp án,A,';
+    const blob = new Blob(['\uFEFF' + header + '\n' + sample], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'question_template.csv'; a.click();
+    URL.revokeObjectURL(url);
+}
+
+document.addEventListener('DOMContentLoaded', initExams);
+</script>
+}

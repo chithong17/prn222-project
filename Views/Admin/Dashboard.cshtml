@@ -1,0 +1,244 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "_Layout";
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" style="background:#f0f4f8;min-height:calc(100vh - 64px)">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-2xl font-bold text-gray-900" id="dashboard-title">Dashboard 📊</h1>
+        <p class="text-gray-500 mt-1 text-sm" id="dashboard-subtitle">Tổng quan hệ thống Fapanese</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8" id="stats-grid">
+        <div data-admin-only class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-cyan-300 transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl" style="background:rgba(130,218,230,0.15)">👥</div>
+                <span class="text-xs px-2 py-1 rounded-full font-semibold" style="background:rgba(130,218,230,0.15);color:#0891b2">Total</span>
+            </div>
+            <div class="text-3xl font-bold text-gray-900" id="stat-students">-</div>
+            <div class="text-gray-500 text-sm mt-1">Sinh viên</div>
+        </div>
+        <div data-admin-only class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-violet-300 transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-11 h-11 bg-violet-50 rounded-xl flex items-center justify-center text-xl">👨‍🏫</div>
+                <span class="text-xs bg-violet-50 text-violet-600 px-2 py-1 rounded-full font-semibold">Total</span>
+            </div>
+            <div class="text-3xl font-bold text-gray-900" id="stat-lecturers">-</div>
+            <div class="text-gray-500 text-sm mt-1">Giảng viên</div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-amber-300 transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-11 h-11 bg-amber-50 rounded-xl flex items-center justify-center text-xl">📚</div>
+                <span class="text-xs bg-amber-50 text-amber-600 px-2 py-1 rounded-full font-semibold">Active</span>
+            </div>
+            <div class="text-3xl font-bold text-gray-900" id="stat-courses">-</div>
+            <div class="text-gray-500 text-sm mt-1">Khóa học</div>
+        </div>
+        <div data-admin-only class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-emerald-300 transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-11 h-11 bg-emerald-50 rounded-xl flex items-center justify-center text-xl">🏫</div>
+                <span class="text-xs bg-emerald-50 text-emerald-600 px-2 py-1 rounded-full font-semibold">Active</span>
+            </div>
+            <div class="text-3xl font-bold text-gray-900" id="stat-classes">-</div>
+            <div class="text-gray-500 text-sm mt-1">Lớp học</div>
+        </div>
+    </div>
+
+    <!-- Work Areas -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div id="teaching-panel" class="lg:col-span-2 bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+            <div class="flex items-start justify-between gap-4 mb-5">
+                <div>
+                    <h3 class="font-semibold text-gray-900 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm" style="background:rgba(130,218,230,0.2)">⚡</span>
+                        Nội dung giảng dạy
+                    </h3>
+                    <p class="text-sm text-gray-400 mt-1">Các mục Lecturer được phép quản lý trực tiếp</p>
+                </div>
+                <span class="text-xs font-bold px-3 py-1 rounded-full" style="background:rgba(130,218,230,0.14);color:#0891b2">Lecturer</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                <a href="/admin/grammar" class="group flex flex-col gap-3 bg-gray-50 hover:bg-purple-50 hover:border-purple-200 border border-gray-200 text-gray-700 hover:text-purple-700 px-4 py-4 rounded-xl text-sm font-semibold transition-all min-h-[116px]">
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center bg-purple-50 text-lg">📝</span>
+                    <span>Ngữ pháp</span>
+                    <span class="text-xs font-medium text-gray-400 group-hover:text-purple-500">Quản lý mẫu câu và chi tiết</span>
+                </a>
+                <a href="/admin/vocabulary" class="group flex flex-col gap-3 bg-gray-50 hover:bg-blue-50 hover:border-blue-200 border border-gray-200 text-gray-700 hover:text-blue-700 px-4 py-4 rounded-xl text-sm font-semibold transition-all min-h-[116px]">
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center bg-blue-50 text-lg">📖</span>
+                    <span>Từ vựng</span>
+                    <span class="text-xs font-medium text-gray-400 group-hover:text-blue-500">Quản lý từ và bài học</span>
+                </a>
+                <a href="/question" class="group flex flex-col gap-3 bg-gray-50 hover:bg-orange-50 hover:border-orange-200 border border-gray-200 text-gray-700 hover:text-orange-700 px-4 py-4 rounded-xl text-sm font-semibold transition-all min-h-[116px]">
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center bg-orange-50 text-lg">❓</span>
+                    <span>Câu hỏi</span>
+                    <span class="text-xs font-medium text-gray-400 group-hover:text-orange-500">Ngân hàng câu hỏi</span>
+                </a>
+                <a href="/admin/exams" class="group flex flex-col gap-3 bg-gray-50 hover:bg-rose-50 hover:border-rose-200 border border-gray-200 text-gray-700 hover:text-rose-700 px-4 py-4 rounded-xl text-sm font-semibold transition-all min-h-[116px]">
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center bg-rose-50 text-lg">🧾</span>
+                    <span>Tổng ôn / đề thi</span>
+                    <span class="text-xs font-medium text-gray-400 group-hover:text-rose-500">Tạo phần ôn và đề kiểm tra</span>
+                </a>
+            </div>
+        </div>
+
+        <div data-admin-only class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+            <h3 class="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm" style="background:rgba(15,23,42,0.06)">🛠️</span>
+                Quản trị hệ thống
+            </h3>
+            <div class="grid grid-cols-1 gap-2.5">
+                <a href="/admin/students" class="flex items-center justify-between gap-2 bg-gray-50 hover:bg-cyan-50 hover:border-cyan-200 border border-gray-200 text-gray-600 hover:text-cyan-600 px-3 py-3 rounded-xl text-sm font-semibold transition-all"><span>👥 Sinh viên</span><span class="text-gray-300">→</span></a>
+                <a href="/admin/lecturers" class="flex items-center justify-between gap-2 bg-gray-50 hover:bg-violet-50 hover:border-violet-200 border border-gray-200 text-gray-600 hover:text-violet-600 px-3 py-3 rounded-xl text-sm font-semibold transition-all"><span>👨‍🏫 Giảng viên</span><span class="text-gray-300">→</span></a>
+                <a href="/admin/courses" class="flex items-center justify-between gap-2 bg-gray-50 hover:bg-amber-50 hover:border-amber-200 border border-gray-200 text-gray-600 hover:text-amber-600 px-3 py-3 rounded-xl text-sm font-semibold transition-all"><span>📚 Khóa học</span><span class="text-gray-300">→</span></a>
+                <a href="/admin/classes" class="flex items-center justify-between gap-2 bg-gray-50 hover:bg-emerald-50 hover:border-emerald-200 border border-gray-200 text-gray-600 hover:text-emerald-600 px-3 py-3 rounded-xl text-sm font-semibold transition-all"><span>🏫 Lớp học</span><span class="text-gray-300">→</span></a>
+                <a href="/swagger" target="_blank" rel="noopener" class="flex items-center justify-between gap-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-500 hover:text-gray-800 px-3 py-3 rounded-xl text-sm font-semibold transition-all"><span>🔌 API Docs</span><span class="text-gray-300">↗</span></a>
+            </div>
+        </div>
+
+        <div data-admin-only class="lg:col-span-3 bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+            <h3 class="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-6 h-6 bg-amber-50 rounded-lg flex items-center justify-center text-sm">🔔</span>
+                Người dùng chờ duyệt
+            </h3>
+            <div id="pending-users" class="space-y-2">
+                <div class="flex flex-col items-center py-6 gap-2">
+                    <div class="w-6 h-6 border-2 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
+                    <p class="text-gray-400 text-xs">Đang tải...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+<script>
+    function getDashboardRoles() {
+        const user = getUser();
+        return (user?.Roles || user?.roles || []).map(r => String(r || '').trim().toUpperCase());
+    }
+
+    function isDashboardAdmin() {
+        return getDashboardRoles().some(r => r === 'ADMIN' || r === 'ROLE_ADMIN');
+    }
+
+    function applyDashboardPermissions(isAdmin) {
+        document.querySelectorAll('[data-admin-only]').forEach(el => {
+            el.classList.toggle('hidden', !isAdmin);
+        });
+        document.getElementById('stats-grid')?.classList.toggle('hidden', !isAdmin);
+
+        const teachingPanel = document.getElementById('teaching-panel');
+        if (teachingPanel) {
+            teachingPanel.style.gridColumn = isAdmin ? '' : '1 / -1';
+        }
+
+        const title = document.getElementById('dashboard-title');
+        const subtitle = document.getElementById('dashboard-subtitle');
+        if (!isAdmin) {
+            if (title) title.textContent = 'Quản lý nội dung';
+            if (subtitle) subtitle.textContent = 'Ngữ pháp, từ vựng, câu hỏi và tổng ôn / đề thi';
+        }
+    }
+
+    async function loadDashboard() {
+        if (!requireLecturerOrAdmin()) return;
+        const token = localStorage.getItem('fapanese_token');
+        const headers = { 'Authorization': 'Bearer ' + token };
+        const isAdmin = isDashboardAdmin();
+        applyDashboardPermissions(isAdmin);
+
+        try {
+            const coursesRes = await fetch('/api/courses', { headers });
+            const coursesData = await coursesRes.json();
+            if (coursesData.Result) {
+                document.getElementById('stat-courses').textContent = coursesData.Result.length;
+            }
+
+            if (!isAdmin) return;
+
+            const usersRes = await fetch('/api/users', { headers });
+            const usersData = await usersRes.json();
+            if (usersData.Result) {
+                const users = usersData.Result;
+                const students = users.filter(u => u.Roles?.includes('STUDENT'));
+                const lecturers = users.filter(u => u.Roles?.includes('LECTURER'));
+                const pending = users.filter(u => u.Status < 3 && (u.Roles || []).some(r => String(r).toUpperCase().includes('LECTURER')));
+
+                document.getElementById('stat-students').textContent = students.length;
+                document.getElementById('stat-lecturers').textContent = lecturers.length;
+
+                const pendingEl = document.getElementById('pending-users');
+                if (pending.length === 0) {
+                    pendingEl.innerHTML = '<div class="flex flex-col items-center py-8 gap-2"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:#10b981"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg><p class="text-slate-400 text-sm">Không có tài khoản chờ duyệt</p></div>';
+                } else {
+                    pendingEl.innerHTML = pending.slice(0, 5).map(u => `
+                        <div class="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 text-xs font-bold">${(u.Email||'?')[0].toUpperCase()}</div>
+                                <div>
+                                    <div class="text-sm font-semibold text-gray-800">${u.Email}</div>
+                                    <div class="text-xs text-gray-400">${u.Roles?.join(', ') || 'User'} &bull; Status ${u.Status}</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="approveUser('${u.Id}')"
+                                        class="inline-flex items-center gap-1.5 text-xs bg-emerald-50 text-emerald-600 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition-all font-semibold">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                    Duyệt
+                                </button>
+                                <button onclick="cancelPendingUser('${u.Id}', this.dataset.email)" data-email="${u.Email || ''}"
+                                        class="inline-flex items-center gap-1.5 text-xs bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-lg transition-all font-semibold">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                                    Hủy
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            try {
+                const classesRes = await fetch('/api/classes', { headers });
+                const classesData = await classesRes.json();
+                document.getElementById('stat-classes').textContent = classesData?.Result?.length ?? 0;
+            } catch { document.getElementById('stat-classes').textContent = '-'; }
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    async function approveUser(id) {
+        if (!isDashboardAdmin()) return;
+        const token = localStorage.getItem('fapanese_token');
+        const res = await fetch(`/api/users/${id}/status?status=3`, {
+            method: 'PUT',
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (res.ok) {
+            showToast({ title: 'Đã duyệt tài khoản', subtitle: 'Người dùng có thể đăng nhập ngay bây giờ.' }, 'success');
+            loadDashboard();
+        }
+    }
+
+    async function cancelPendingUser(id, email) {
+        if (!isDashboardAdmin()) return;
+        const ok = await showConfirm('Hủy duyệt tài khoản?', `Tài khoản ${email || 'này'} sẽ bị xóa khỏi danh sách chờ duyệt.`, 'danger');
+        if (!ok) return;
+
+        const token = localStorage.getItem('fapanese_token');
+        const res = await fetch(`/api/users/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+
+        if (res.ok) {
+            showToast({ title: 'Đã hủy yêu cầu', subtitle: 'Tài khoản đã được gỡ khỏi danh sách chờ duyệt.' }, 'success');
+            loadDashboard();
+        } else {
+            showToast({ title: 'Không thể hủy yêu cầu', subtitle: 'Vui lòng thử lại sau.' }, 'error');
+        }
+    }
+    document.addEventListener('DOMContentLoaded', loadDashboard);
+</script>
+}

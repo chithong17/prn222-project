@@ -1,0 +1,1412 @@
+@{
+    ViewData["Title"] = "Học bài";
+    Layout = "_Layout";
+}
+
+@section Styles {
+<style>
+/* ── Page layout ──────────────────────────────────────────── */
+.lesson-page { background: #f0f4f8; min-height: calc(100vh - 64px); }
+
+/* ── Pill toggle (Bài học / Bài tập) ─────────────────────── */
+.toggle-bar {
+    display: inline-flex;
+    background: #e2e8f0;
+    border-radius: 999px;
+    padding: 4px;
+    gap: 0;
+}
+.toggle-btn {
+    padding: 7px 24px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #64748b;
+    background: transparent;
+}
+.toggle-btn.active {
+    background: #fff;
+    color: #0891b2;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* ── Sidebar ──────────────────────────────────────────────── */
+.sidebar-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1.5px solid #e2e8f0;
+    padding: 16px;
+}
+.sidebar-search {
+    width: 100%;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 9px 14px 9px 36px;
+    font-size: 13px;
+    outline: none;
+    color: #374151;
+    transition: border-color 0.2s;
+}
+.sidebar-search:focus { border-color: #82DAE6; }
+.sidebar-part {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid #e2e8f0;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #fff;
+    margin-bottom: 8px;
+}
+.sidebar-part.active {
+    background: rgba(130,218,230,0.15);
+    border-color: #82DAE6;
+}
+.sidebar-part .part-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+/* ── Content card ─────────────────────────────────────────── */
+.content-card {
+    background: #fff;
+    border-radius: 20px;
+    border: 1.5px solid #e2e8f0;
+    padding: 28px;
+}
+
+/* ── Vocab table ──────────────────────────────────────────── */
+.vocab-table { width: 100%; border-collapse: collapse; }
+.vocab-table th {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: #9ca3af;
+    padding: 10px 14px; text-align: left;
+    border-bottom: 1.5px solid #f1f5f9;
+}
+.vocab-table td { padding: 14px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+.vocab-table tr:last-child td { border-bottom: none; }
+.vocab-table tr:hover td { background: #f8fafc; }
+.vocab-row-num { color: #82DAE6; font-weight: 700; font-size: 14px; }
+.vocab-kana { font-size: 18px; font-weight: 700; color: #111827; font-family: 'Noto Sans JP', sans-serif; }
+.vocab-kanji { font-size: 14px; color: #7c3aed; font-family: 'Noto Sans JP', sans-serif; }
+.vocab-meaning { color: #374151; font-weight: 600; font-size: 14px; }
+.vocab-romaji { color: #9ca3af; font-size: 13px; font-style: italic; }
+.speak-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #82DAE6, #0ea5e9);
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 16px;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(130,218,230,0.4);
+}
+.speak-btn:hover { transform: scale(1.1); }
+
+/* ── Grammar accordion ────────────────────────────────────── */
+.grammar-item {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: all 0.2s;
+    margin-bottom: 10px;
+}
+.grammar-item:hover { border-color: #82DAE6; }
+.grammar-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 18px;
+    background: #fff; border: none; cursor: pointer;
+    width: 100%; text-align: left;
+    transition: background 0.15s;
+}
+.grammar-header:hover { background: #f0fdff; }
+.grammar-body {
+    border-top: 1.5px solid #f1f5f9;
+    padding: 16px 18px;
+    background: #fafafa;
+    display: none;
+}
+.grammar-body.open { display: block; }
+.grammar-detail {
+    border-left: 4px solid #82DAE6;
+    background: #fff;
+    border-radius: 0 10px 10px 0;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+}
+
+/* ── Flashcard button ─────────────────────────────────────── */
+.flashcard-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: 999px;
+    font-size: 13px; font-weight: 700;
+    background: linear-gradient(135deg, #82DAE6, #0ea5e9);
+    color: white; border: none; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(130,218,230,0.4);
+    transition: all 0.2s;
+    text-decoration: none;
+}
+.flashcard-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(130,218,230,0.5); }
+
+/* ── Quiz (one question at a time) ───────────────────────── */
+.quiz-wrap { }
+.quiz-progress-bar {
+    height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 4px;
+}
+.quiz-progress-fill {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #82DAE6, #0ea5e9);
+    transition: width 0.3s ease;
+}
+.quiz-nav-btn {
+    padding: 9px 22px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; border: none;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+}
+.quiz-nav-prev {
+    background: #f1f5f9; color: #64748b;
+}
+.quiz-nav-prev:hover { background: #e2e8f0; }
+.quiz-nav-next {
+    background: linear-gradient(135deg, #82DAE6, #0ea5e9);
+    color: white;
+    box-shadow: 0 3px 10px rgba(130,218,230,0.4);
+}
+.quiz-nav-next:hover { transform: translateX(2px); }
+.quiz-nav-next:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.quiz-question-num {
+    font-size: 13px; font-weight: 700; letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+.quiz-question-text {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 18px 22px;
+    text-align: center;
+    font-size: 18px; font-weight: 700;
+    color: #111827;
+    font-family: 'Noto Sans JP', sans-serif;
+    margin-bottom: 20px;
+    letter-spacing: 0.04em;
+}
+.quiz-option {
+    display: block; width: 100%;
+    padding: 14px 20px; border-radius: 999px;
+    border: 1.5px solid #e2e8f0;
+    background: #fff; color: #374151;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    text-align: left; margin-bottom: 10px;
+}
+.quiz-option:hover:not(:disabled) {
+    border-color: #82DAE6;
+    background: rgba(130,218,230,0.06);
+    color: #0891b2;
+}
+.quiz-option.selected {
+    border-color: #82DAE6;
+    background: rgba(130,218,230,0.15);
+    color: #0891b2;
+}
+.quiz-option.correct {
+    border-color: #22c55e; background: rgba(34,197,94,0.1); color: #16a34a;
+}
+.quiz-option.wrong {
+    border-color: #ef4444; background: rgba(239,68,68,0.1); color: #dc2626;
+}
+.quiz-option.correct.selected,
+.quiz-option.correct {
+    border-color: #22c55e;
+    background: rgba(34,197,94,0.12);
+    color: #15803d;
+}
+.quiz-option.wrong.selected,
+.quiz-option.wrong {
+    border-color: #ef4444;
+    background: rgba(239,68,68,0.12);
+    color: #b91c1c;
+}
+
+.quiz-type-badge {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(130,218,230,0.15); color: #0891b2;
+}
+
+/* ── Fill-in input ────────────────────────────────────────── */
+.fill-input {
+    width: 100%;
+    background: #f9fafb;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 15px;
+    outline: none; color: #111827;
+    transition: all 0.2s;
+}
+.fill-input:focus { border-color: #82DAE6; background: #fff; box-shadow: 0 0 0 3px rgba(130,218,230,0.15); }
+.fill-input.correct { border-color: #22c55e; background: #f0fdf4; color: #15803d; }
+.fill-input.wrong { border-color: #ef4444; background: #fef2f2; color: #b91c1c; }
+
+.quiz-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+}
+.quiz-check-btn,
+.quiz-next-inline-btn {
+    width: 100%;
+    margin-top: 0;
+    padding: 13px 16px;
+    border-radius: 999px;
+    border: 1.5px solid #82DAE6;
+    background: #fff;
+    color: #0891b2;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.quiz-next-inline-btn {
+    border-color: transparent;
+    background: linear-gradient(135deg, #82DAE6, #0ea5e9);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(130,218,230,0.35);
+}
+.quiz-check-btn:hover,
+.quiz-next-inline-btn:hover {
+    background: rgba(130,218,230,0.1);
+    transform: translateY(-1px);
+}
+.quiz-next-inline-btn:hover {
+    background: linear-gradient(135deg, #67d4e3, #0284c7);
+}
+.quiz-next-inline-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+}
+@@media (max-width: 640px) {
+    .quiz-actions {
+        grid-template-columns: 1fr;
+    }
+}
+.quiz-feedback {
+    margin-top: 14px;
+    border-radius: 14px;
+    padding: 13px 15px;
+    font-size: 14px;
+    font-weight: 700;
+    border: 1.5px solid;
+}
+.quiz-feedback.correct {
+    background: #f0fdf4;
+    border-color: #86efac;
+    color: #15803d;
+}
+.quiz-feedback.wrong {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+}
+
+/* ── Submit button ────────────────────────────────────────── */
+.quiz-submit-btn {
+    width: 100%; padding: 15px; border-radius: 999px;
+    font-size: 15px; font-weight: 700; border: none;
+    cursor: pointer; transition: all 0.2s; color: white;
+    background: linear-gradient(135deg, #82DAE6, #0ea5e9);
+    box-shadow: 0 4px 16px rgba(130,218,230,0.4);
+}
+.quiz-submit-btn:hover { transform: translateY(-1px); }
+.quiz-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+/* ── AI Button ─────────────────────────────────────────── */
+.quiz-ai-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin: 10px 0 4px;
+    border: 1.5px solid #bae6fd;
+    background: #f0f9ff;
+    color: #0369a1;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.quiz-ai-btn:hover { background: #e0f2fe; border-color: #38bdf8; }
+.quiz-ai-btn:disabled { opacity: 0.65; cursor: wait; }
+
+/* ── AI Modal ─────────────────────────────────────────── */
+.quiz-ai-modal {
+    position: fixed; inset: 0; z-index: 9000;
+    background: rgba(8, 15, 40, 0.55);
+    backdrop-filter: blur(10px);
+    display: none; align-items: center; justify-content: center; padding: 18px;
+}
+.quiz-ai-card {
+    width: min(720px, calc(100vw - 32px));
+    max-height: calc(100vh - 60px);
+    overflow: hidden;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.25), 0 0 0 1px rgba(130,218,230,0.2);
+}
+.quiz-ai-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 22px;
+    border-bottom: 1.5px solid #e0f2fe;
+    background: linear-gradient(135deg, #f0f9ff, #fff);
+}
+.quiz-ai-head-inner {
+    display: flex; align-items: center; gap: 10px;
+}
+.quiz-ai-head-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, #0ea5e9, #0891b2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 3px 8px rgba(14,165,233,0.3);
+    flex-shrink: 0;
+}
+.quiz-ai-head-title { font-size: 15px; font-weight: 800; color: #0c4a6e; }
+.quiz-ai-head-sub { font-size: 12px; color: #64748b; margin-top: 1px; }
+.quiz-ai-close {
+    width: 32px; height: 32px;
+    border: 1.5px solid #e0f2fe;
+    border-radius: 8px;
+    background: #f0f9ff; color: #0369a1;
+    font-size: 18px; font-weight: 400;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+    transition: background 0.15s;
+    flex-shrink: 0;
+}
+.quiz-ai-close:hover { background: #e0f2fe; }
+.quiz-ai-body {
+    padding: 18px 22px 22px;
+    max-height: calc(100vh - 180px);
+    overflow-y: auto;
+    display: flex; flex-direction: column; gap: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: #bae6fd transparent;
+}
+.quiz-ai-body::-webkit-scrollbar { width: 4px; }
+.quiz-ai-body::-webkit-scrollbar-thumb { background: #bae6fd; border-radius: 999px; }
+.quiz-ai-answer { display: flex; flex-direction: column; gap: 10px; }
+
+/* AI section cards ─ white/blue */
+.ai-section {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1.5px solid #bae6fd;
+    background: #fff;
+}
+.ai-section-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 11px 14px;
+    background: #e0f2fe;
+}
+.ai-section-icon { font-size: 14px; }
+.ai-section-title { font-size: 13px; font-weight: 800; color: #0c4a6e; }
+.ai-section-body {
+    padding: 13px 14px;
+    font-size: 14px; line-height: 1.75;
+    color: #1e3a5f;
+    background: #fff;
+}
+.ai-bullet {
+    display: flex; gap: 7px; margin-bottom: 5px;
+}
+.ai-bullet-arrow { color: #0ea5e9; margin-top: 2px; flex-shrink: 0; }
+@@keyframes lesson-ai-spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+
+/* ── Result card ──────────────────────────────────────────── */
+.result-card {
+    background: #fff; border: 1.5px solid #e2e8f0;
+    border-radius: 20px; padding: 28px; text-align: center;
+}
+
+/* Loading spinner */
+.css-spinner {
+    width: 32px; height: 32px;
+    border: 3px solid rgba(130,218,230,0.25);
+    border-top-color: #82DAE6;
+    border-radius: 50%;
+    animation: spinA 0.8s linear infinite;
+    display: inline-block;
+}
+@@keyframes spinA { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+</style>
+}
+
+<div class="lesson-page">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+
+        <!-- Breadcrumb -->
+        <nav class="flex items-center gap-2 text-sm text-gray-500 mb-4">
+            <a href="/course" class="hover:text-gray-800 transition-colors flex items-center gap-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                Quay lại khóa học
+            </a>
+        </nav>
+
+        <!-- Toggle: Bài học / Bài tập -->
+        <div class="flex justify-center mb-6">
+            <div class="toggle-bar">
+                <button id="tab-learn" class="toggle-btn active" onclick="switchMainTab('learn')">
+                    <svg class="inline w-4 h-4 mr-1.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    Bài học
+                </button>
+                <button id="tab-exercise" class="toggle-btn" onclick="switchMainTab('exercise')">
+                    <svg class="inline w-4 h-4 mr-1.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                    Bài tập
+                </button>
+            </div>
+        </div>
+
+        <!-- 2-column layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Main content (left) -->
+            <div class="lg:col-span-8">
+                <!-- LEARN TAB -->
+                <div id="panel-learn">
+                    <div id="lesson-content" class="content-card">
+                        <div class="flex flex-col items-center py-16 gap-3">
+                            <div class="css-spinner"></div>
+                            <p class="text-gray-400 text-sm">Đang tải nội dung...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EXERCISE TAB -->
+                <div id="panel-exercise" class="hidden">
+                    <div id="quiz-content" class="content-card">
+                        <div class="flex flex-col items-center py-16 gap-3">
+                            <div class="css-spinner"></div>
+                            <p class="text-gray-400 text-sm">Đang tải bài tập...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar (right) -->
+            <div class="lg:col-span-4">
+                <div class="sidebar-card sticky top-20">
+                    <!-- Search -->
+                    <div class="relative mb-4">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
+                        </svg>
+                        <input class="sidebar-search" placeholder="Tìm kiếm bài học..." />
+                    </div>
+
+                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 px-1">
+                        Chọn bài học
+                    </p>
+
+                    <!-- Parts list -->
+                    <div id="parts-sidebar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="quiz-ai-modal" class="quiz-ai-modal" onclick="handleAiModalBackdrop(event)">
+    <div class="quiz-ai-card">
+        <div class="quiz-ai-head">
+            <div class="quiz-ai-head-inner">
+                <div class="quiz-ai-head-icon">💡</div>
+                <div>
+                    <div class="quiz-ai-head-title">AI Giải thích</div>
+                    <div class="quiz-ai-head-sub">Phân tích câu hỏi và đáp án</div>
+                </div>
+            </div>
+            <button type="button" onclick="closeQuizAiModal()" class="quiz-ai-close" title="Đóng">×</button>
+        </div>
+        <div class="quiz-ai-body">
+            <div id="quiz-ai-content" class="quiz-ai-answer"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+// =============================================================
+// STATE
+// =============================================================
+const lessonId = (() => {
+    const segs = window.location.pathname.split('/').filter(Boolean);
+    return parseInt(segs[segs.length - 1]) || 0;
+})();
+const urlParams   = new URLSearchParams(window.location.search);
+let activePartId  = urlParams.get('partId') ? parseInt(urlParams.get('partId')) : null;
+let allParts      = [];
+
+// Quiz state
+let quizQuestions = [];
+let currentQIndex = 0;
+let quizAnswers   = {};
+let quizChecked   = {};
+let quizSubmitted = false;
+let activeCategory = null;
+let currentGrammarItems = [];
+
+// Main tab
+let mainTab = 'learn'; // 'learn' | 'exercise'
+
+// =============================================================
+// INIT
+// =============================================================
+document.addEventListener('DOMContentLoaded', loadLesson);
+
+async function loadLesson() {
+    try {
+        const data = await apiFetch('/api/lessons/' + lessonId);
+        if (!data?.Result) return;
+
+        const lesson = data.Result;
+        document.title = (lesson.LessonTitle || 'Bài học') + ' - Fapanese';
+
+        // Load parts
+        const partsData = await apiFetch('/api/lesson-parts/lesson/' + lessonId);
+        allParts = partsData?.Result || [];
+
+        buildSidebar();
+
+        // Auto-select part
+        if (!activePartId || !allParts.find(p => p.Id === activePartId)) {
+            const pref = allParts.find(p => p.Type === 'VOCABULARY')
+                      || allParts.find(p => p.Type === 'GRAMMAR')
+                      || allParts[0];
+            if (pref) activePartId = pref.Id;
+        }
+
+        if (activePartId) {
+            loadPartContent(activePartId);
+        } else {
+            document.getElementById('lesson-content').innerHTML = emptyState('📚','Chưa có nội dung','');
+        }
+    } catch(e) {
+        console.error(e);
+        document.getElementById('lesson-content').innerHTML = emptyState('❌','Lỗi tải bài học','');
+    }
+}
+
+// =============================================================
+// SIDEBAR
+// =============================================================
+function buildSidebar() {
+    const icons = { VOCABULARY: '🔤', GRAMMAR: '📖', QUIZ: '❓' };
+    const colors = {
+        VOCABULARY: 'rgba(130,218,230,0.15)',
+        GRAMMAR:    'rgba(139,92,246,0.12)',
+        QUIZ:       'rgba(251,191,36,0.15)'
+    };
+    const textColors = { VOCABULARY: '#0891b2', GRAMMAR: '#7c3aed', QUIZ: '#d97706' };
+
+    document.getElementById('parts-sidebar').innerHTML = allParts.map(p => `
+        <div class="sidebar-part${p.Id === activePartId ? ' active' : ''}"
+             id="sidebar-part-${p.Id}"
+             onclick="selectPart(${p.Id})">
+            <div class="part-icon" style="background:${colors[p.Type]||'#f1f5f9'}">
+                ${icons[p.Type] || '📄'}
+            </div>
+            <div>
+                <div class="font-semibold text-sm" style="color:${textColors[p.Type]||'#374151'}">
+                    ${p.Title || p.Type}
+                </div>
+                <div class="text-xs text-gray-400">Tài liệu</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function selectPart(partId) {
+    activePartId = partId;
+    // Update sidebar active
+    document.querySelectorAll('.sidebar-part').forEach(el => {
+        el.classList.toggle('active', el.id === `sidebar-part-${partId}`);
+    });
+    loadPartContent(partId);
+    // Reset exercise tab
+    quizAnswers = {};
+    quizSubmitted = false;
+    quizQuestions = [];
+    currentQIndex = 0;
+    document.getElementById('quiz-content').innerHTML = loadingHtml();
+}
+
+// =============================================================
+// MAIN TAB SWITCH
+// =============================================================
+function switchMainTab(tab) {
+    mainTab = tab;
+    document.getElementById('tab-learn').classList.toggle('active', tab === 'learn');
+    document.getElementById('tab-exercise').classList.toggle('active', tab === 'exercise');
+    document.getElementById('panel-learn').classList.toggle('hidden', tab !== 'learn');
+    document.getElementById('panel-exercise').classList.toggle('hidden', tab !== 'exercise');
+
+    if (tab === 'exercise' && activePartId) {
+        const part = allParts.find(p => p.Id === activePartId);
+        if (part) loadExercise(part);
+    }
+}
+
+// =============================================================
+// LOAD PART (LEARN)
+// =============================================================
+async function loadPartContent(partId) {
+    const el = document.getElementById('lesson-content');
+    el.innerHTML = loadingHtml();
+
+    const part = allParts.find(p => p.Id === partId);
+    if (!part) return;
+
+    activeCategory = part.Type;
+
+    try {
+        if (part.Type === 'VOCABULARY') {
+            const d = await apiFetch('/api/vocabularies/lesson-part/' + partId);
+            renderVocabulary(d?.Result || [], el, partId);
+        } else if (part.Type === 'GRAMMAR') {
+            const d = await apiFetch('/api/grammars/lesson-part/' + partId);
+            renderGrammar(d?.Result || [], el);
+        } else if (part.Type === 'QUIZ') {
+            // Direct quiz part → switch to exercise tab automatically
+            switchMainTab('exercise');
+            loadExerciseByPartId(partId);
+        } else {
+            el.innerHTML = emptyState('📄','Loại nội dung không được hỗ trợ','');
+        }
+    } catch(e) {
+        el.innerHTML = emptyState('❌','Lỗi tải nội dung','');
+    }
+}
+
+// =============================================================
+// VOCABULARY
+// =============================================================
+function renderVocabulary(vocabs, el, partId) {
+    if (!vocabs.length) {
+        el.innerHTML = emptyState('📚','Chưa có từ vựng','');
+        return;
+    }
+
+    el.innerHTML = `
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h2 class="text-xl font-black text-gray-900">Từ vựng</h2>
+                <p class="text-gray-400 text-sm mt-0.5"><span class="text-cyan-600 font-bold">${vocabs.length}</span> từ vựng</p>
+            </div>
+            <a href="/vocabulary/practice?lessonPartId=${partId}" class="flashcard-btn">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                Ôn tập Flashcard
+            </a>
+        </div>
+
+        <!-- Table -->
+        <div style="overflow-x:auto">
+            <table class="vocab-table">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Kana</th>
+                        <th>Hán tự</th>
+                        <th>Ý nghĩa</th>
+                        <th>Romaji</th>
+                        <th style="text-align:center">Âm thanh</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${vocabs.map((v, i) => `
+                    <tr>
+                        <td><span class="vocab-row-num">${i + 1}</span></td>
+                        <td><span class="vocab-kana">${v.WordKana || '—'}</span></td>
+                        <td><span class="vocab-kanji">${v.WordKanji || '—'}</span></td>
+                        <td><span class="vocab-meaning">${v.Meaning || '—'}</span></td>
+                        <td><span class="vocab-romaji">${v.Romaji || '—'}</span></td>
+                        <td style="text-align:center">
+                            <button class="speak-btn" onclick="speakWord('${(v.WordKana||'').replace(/'/g,"\\'")}')" title="Nghe phát âm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 9v6h4l5 4V5L8 9H4z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 9.5a4 4 0 010 5M18.5 7a7 7 0 010 10"/></svg>
+                            </button>
+                        </td>
+                    </tr>`).join('')}
+                </tbody>
+            </table>
+        </div>`;
+}
+
+// =============================================================
+// GRAMMAR
+// =============================================================
+function renderGrammar(grammars, el) {
+    currentGrammarItems = grammars || [];
+    if (!grammars.length) {
+        el.innerHTML = emptyState('📖','Chưa có ngữ pháp','');
+        return;
+    }
+
+    el.innerHTML = `
+        <h2 class="text-xl font-black text-gray-900 mb-6">Ngữ pháp</h2>
+        <div>
+        ${grammars.map((g, gi) => `
+        <div class="grammar-item" id="gitem-${gi}">
+            <div onclick="toggleGrammar(${gi})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleGrammar(${gi})}" role="button" tabindex="0" class="grammar-header">
+                <div style="width:34px;height:34px;border-radius:10px;background:rgba(139,92,246,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px">📖</div>
+                <div class="flex-1 text-left">
+                    <div class="font-bold text-gray-900">${g.Title || '---'}</div>
+                    ${g.Explanation ? `<div class="text-gray-500 text-sm mt-0.5">${g.Explanation}</div>` : ''}
+                </div>
+                <button type="button" class="quiz-ai-btn" onclick="event.stopPropagation(); explainLessonGrammar(${gi}, this)">
+                    <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                    AI giải thích
+                </button>
+                <svg id="gicon-${gi}" class="w-5 h-5 text-gray-400 flex-shrink-0 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </div>
+            <div class="grammar-body" id="gbody-${gi}">
+                ${(g.GrammarDetails||[]).length ? (g.GrammarDetails||[]).map(d => `
+                    <div class="grammar-detail">
+                        <div class="font-bold text-sm mb-1 flex items-center gap-1.5" style="color:#0891b2">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            ${d.Structure||''}
+                        </div>
+                        ${d.Meaning ? `<div class="text-gray-600 text-sm mb-2 flex items-start gap-1.5"><svg width="13" height="13" class="mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>${d.Meaning}</div>` : ''}
+                        ${d.ExampleSentence ? `<div class="text-gray-500 text-sm italic bg-gray-50 rounded-lg px-3 py-2 border border-gray-100">"${d.ExampleSentence}"</div>` : ''}
+                        ${d.ExampleMeaning ? `<div class="text-gray-400 text-xs mt-1.5 pl-2">→ ${d.ExampleMeaning}</div>` : ''}
+                    </div>`).join('')
+                : '<p class="text-gray-400 text-sm">Chưa có chi tiết</p>'}
+            </div>
+        </div>`).join('')}
+        </div>`;
+}
+
+function toggleGrammar(gi) {
+    const body = document.getElementById('gbody-' + gi);
+    const icon = document.getElementById('gicon-' + gi);
+    const open = body.classList.toggle('open');
+    icon.style.transform = open ? 'rotate(180deg)' : '';
+}
+
+// =============================================================
+// EXERCISE / QUIZ (one question at a time)
+// =============================================================
+async function loadExercise(part) {
+    quizAnswers = {};
+    quizChecked = {};
+    quizSubmitted = false;
+    currentQIndex = 0;
+
+    const el = document.getElementById('quiz-content');
+    el.innerHTML = loadingHtml();
+
+    try {
+        let data;
+        if (part.Type === 'QUIZ') {
+            data = await apiFetch('/api/questions/lesson-part/' + part.Id);
+        } else {
+            // VOCABULARY or GRAMMAR → load by lesson + category
+            data = await apiFetch(`/api/questions/lesson/${lessonId}/category/${part.Type}`);
+        }
+        quizQuestions = data?.Result || [];
+
+        if (!quizQuestions.length) {
+            el.innerHTML = emptyState('❓','Chưa có câu hỏi','Phần này chưa được thêm câu hỏi luyện tập');
+            return;
+        }
+
+        renderQuizQuestion(el);
+    } catch(e) {
+        el.innerHTML = emptyState('❌','Lỗi tải câu hỏi','');
+    }
+}
+
+async function loadExerciseByPartId(partId) {
+    const part = allParts.find(p => p.Id === partId);
+    if (part) await loadExercise(part);
+}
+
+function normalizeQuizAnswer(value) {
+    return String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function getQuizQuestionType(q) {
+    return (q.QuestionType || '').toUpperCase().replace(/[_\-]/g, '');
+}
+
+function getQuizOptions(q) {
+    return ['A','B','C','D'].filter(k => q['Option' + k]);
+}
+
+function getQuizCorrectValue(q) {
+    const qType = getQuizQuestionType(q);
+    const isFill = qType === 'FILL' || qType === 'FILLINBLANK' || qType === 'FILLIN';
+    return isFill ? (q.FillAnswer || q.CorrectAnswer || '') : (q.CorrectAnswer || q.FillAnswer || '');
+}
+
+function getQuizCorrectOptionKey(q) {
+    const raw = normalizeQuizAnswer(q.CorrectAnswer || q.FillAnswer);
+    const direct = raw.toUpperCase();
+    if (['A','B','C','D','TRUE','FALSE'].includes(direct)) return direct;
+    return getQuizOptions(q).find(k => normalizeQuizAnswer(q['Option' + k]) === raw) || null;
+}
+
+function getQuizCorrectDisplay(q) {
+    const qType = getQuizQuestionType(q);
+    const isTF = qType.includes('TRUE');
+    const correctKey = getQuizCorrectOptionKey(q);
+    if (isTF) return correctKey === 'TRUE' ? 'Đúng' : correctKey === 'FALSE' ? 'Sai' : getQuizCorrectValue(q);
+    if (correctKey && q['Option' + correctKey]) return `${correctKey}. ${q['Option' + correctKey]}`;
+    return getQuizCorrectValue(q);
+}
+
+function isQuizAnswerCorrect(q, answer) {
+    const given = normalizeQuizAnswer(answer);
+    if (!given) return false;
+
+    const expected = normalizeQuizAnswer(getQuizCorrectValue(q));
+    const correctKey = getQuizCorrectOptionKey(q);
+    if (correctKey) {
+        return given === normalizeQuizAnswer(correctKey)
+            || given === normalizeQuizAnswer(q['Option' + correctKey])
+            || given === expected;
+    }
+    return given === expected;
+}
+
+function quizOptionClass(q, key, selectedAns, checked) {
+    let cls = `quiz-option${selectedAns === key ? ' selected' : ''}`;
+    if (!checked) return cls;
+
+    const correctKey = getQuizCorrectOptionKey(q);
+    if (normalizeQuizAnswer(key) === normalizeQuizAnswer(correctKey)) cls += ' correct';
+    if (selectedAns === key && !checked.IsCorrect) cls += ' wrong';
+    return cls;
+}
+
+function quizFillClass(checked) {
+    if (!checked) return 'fill-input';
+    return `fill-input ${checked.IsCorrect ? 'correct' : 'wrong'}`;
+}
+
+function checkCurrentQuestion() {
+    const q = quizQuestions[currentQIndex];
+    if (!q) return;
+    const userAnswer = String(quizAnswers[q.Id] || '').trim();
+    quizChecked[q.Id] = {
+        IsCorrect: isQuizAnswerCorrect(q, userAnswer),
+        CorrectAnswer: getQuizCorrectDisplay(q),
+        UserAnswer: userAnswer
+    };
+    renderQuizQuestion(document.getElementById('quiz-content'));
+}
+
+function renderQuizQuestion(el) {
+    const q   = quizQuestions[currentQIndex];
+    const tot = quizQuestions.length;
+    const pct = Math.round(((currentQIndex) / tot) * 100);
+
+    const qType  = getQuizQuestionType(q);
+    const isFill = qType === 'FILL' || qType === 'FILLINBLANK' || qType === 'FILLIN';
+    const isTF   = qType.includes('TRUE');
+    const options = getQuizOptions(q);
+    const actuallyFill = isFill || (!isTF && options.length === 0);
+
+    const catLabel = activeCategory === 'VOCABULARY' ? 'VOCABULARY' : activeCategory === 'GRAMMAR' ? 'GRAMMAR' : 'QUIZ';
+    const selectedAns = quizAnswers[q.Id];
+    const checked = quizChecked[q.Id];
+
+    el.innerHTML = `
+        <div class="quiz-wrap">
+            <!-- Progress -->
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">TIẾN ĐỘ BÀI TẬP</span>
+                <span class="text-sm font-bold text-gray-700">${currentQIndex + 1} / ${tot}</span>
+            </div>
+            <div class="quiz-progress-bar mb-5">
+                <div class="quiz-progress-fill" style="width:${Math.max(pct,4)}%"></div>
+            </div>
+
+            <!-- Nav buttons -->
+            <div class="flex items-center justify-start mb-6">
+                <button class="quiz-nav-btn quiz-nav-prev" onclick="prevQuestion()"
+                        ${currentQIndex === 0 ? 'disabled style="opacity:0.4;cursor:not-allowed"' : ''}>
+                    ◄ Câu trước
+                </button>
+            </div>
+
+            <!-- Question card -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-lg font-black text-gray-900">Câu ${currentQIndex + 1}</span>
+                    <span class="quiz-type-badge">${catLabel}</span>
+                </div>
+                <p class="text-gray-500 text-sm mb-4">Vui lòng chọn đáp án đúng</p>
+
+                <!-- Question text -->
+                <div class="quiz-question-text">${q.Content || '(Không có nội dung)'}</div>
+                        <button type="button" class="quiz-ai-btn -translate-y-3" onclick="explainLessonQuizQuestion(${currentQIndex}, this)">
+                    <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                    AI giải thích
+                </button>
+
+
+                <!-- Options -->
+                ${isTF ? `
+                    <button class="${quizOptionClass(q, 'True', selectedAns, checked)}"
+                            data-qid="${q.Id}" data-opt="True"
+                            onclick="selectAnswer(${q.Id}, 'True', this)">
+                        <span style="display:inline-flex;align-items:center;gap:8px">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            Đúng
+                        </span>
+                    </button>
+                    <button class="${quizOptionClass(q, 'False', selectedAns, checked)}"
+                            data-qid="${q.Id}" data-opt="False"
+                            onclick="selectAnswer(${q.Id}, 'False', this)">
+                        <span style="display:inline-flex;align-items:center;gap:8px">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                            Sai
+                        </span>
+                    </button>
+                ` : actuallyFill ? `
+                    <input type="text" class="${quizFillClass(checked)}" id="fill-${q.Id}"
+                           placeholder="Điền câu trả lời..."
+                           value="${selectedAns || ''}"
+                           oninput="onFillChange(${q.Id}, this.value)" />
+                    <p class="text-gray-400 text-xs mt-2">• Nhập câu trả lời (không phân biệt hoa/thường)</p>
+                ` : `
+                    ${options.map(k => `
+                        <button class="${quizOptionClass(q, k, selectedAns, checked)}"
+                                data-qid="${q.Id}" data-opt="${k}"
+                                onclick="selectAnswer(${q.Id}, '${k}', this)">
+                            <span class="font-bold" style="color:#82DAE6;margin-right:6px">${k}.</span>
+                            ${q['Option' + k]}
+                        </button>`).join('')}
+                `}
+
+                <div class="quiz-actions">
+                    <button onclick="checkCurrentQuestion()" class="quiz-check-btn">
+                        Kiểm tra đáp án 
+                    </button>
+                    <button onclick="nextQuestion()" class="quiz-next-inline-btn" ${currentQIndex === tot - 1 ? 'disabled' : ''}>
+                        Câu tiếp theo ►
+                    </button>
+                </div>
+
+                ${checked ? `
+                    <div class="quiz-feedback ${checked.IsCorrect ? 'correct' : 'wrong'}">
+                        ${checked.IsCorrect
+                            ? `Đúng. Đáp án: ${checked.CorrectAnswer}`
+                            : `Sai. Đáp án: ${checked.CorrectAnswer}`}
+                    </div>` : ''}
+
+                <!-- Submit on last question -->
+                ${currentQIndex === tot - 1 ? `
+                    <div class="mt-6">
+                        <button onclick="submitQuiz()" id="btn-submit" class="quiz-submit-btn" style="display:flex;align-items:center;justify-content:center;gap:10px">
+                            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            Nộp bài
+                        </button>
+                    </div>` : ''}
+            </div>
+        </div>`;
+}
+
+function getLessonQuizOptionsText(q) {
+    const qType = getQuizQuestionType(q);
+    if (qType.includes('TRUE')) return 'True. Đúng\nFalse. Sai';
+    return getQuizOptions(q)
+        .map(k => `${k}. ${q['Option' + k] || ''}`)
+        .join('\n');
+}
+
+function getLessonQuizCorrectAnswer(q) {
+    const qType = getQuizQuestionType(q);
+    if (qType === 'FILL' || qType === 'FILLINBLANK' || qType === 'FILLIN') {
+        return q.FillAnswer || q.CorrectAnswer || '';
+    }
+    return q.CorrectAnswer || q.FillAnswer || '';
+}
+
+function escapeAiHtml(value) {
+    return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function renderAiLoading(message) {
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 16px">
+        <div style="width:40px;height:40px;border:3px solid rgba(130,218,230,0.25);border-top-color:#0ea5e9;border-radius:50%;animation:lesson-ai-spin 0.8s linear infinite"></div>
+        <div style="font-size:13px;font-weight:700;color:#0369a1">${escapeAiHtml(message || 'Đang hỏi AI...')}</div>
+    </div>`;
+}
+
+// Strip markdown and clean text for display
+function cleanAiText(line) {
+    return line
+        .replace(/\*\*(.+?)\*\*/g, '$1')   // remove **bold**
+        .replace(/\*(.+?)\*/g, '$1')         // remove *italic*
+        .replace(/`(.+?)`/g, '$1')           // remove `code`
+        .replace(/^#+\s*/, '')               // remove ## headers
+        .trim();
+}
+
+function aiSectionIcon(title) {
+    const t = (title || '').toLowerCase();
+    if (t.includes('câu hỏi') || t.includes('question')) return '❓';
+    if (t.includes('đáp án') || t.includes('correct') || t.includes('answer')) return '✅';
+    if (t.includes('ngữ pháp') || t.includes('grammar')) return '📖';
+    if (t.includes('từ vựng') || t.includes('vocab')) return '🔤';
+    if (t.includes('ví dụ') || t.includes('example')) return '💡';
+    if (t.includes('lưu ý') || t.includes('note') || t.includes('nhớ')) return '📌';
+    if (t.includes('giải thích') || t.includes('explain')) return '🔍';
+    if (t.includes('dịch') || t.includes('translat')) return '🌐';
+    return '💡';
+}
+
+function renderAiAnswer(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return renderAiLoading('AI chưa trả về nội dung.');
+
+    const lines = text.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const sections = [];
+    let current = null;
+
+    for (const line of lines) {
+        const isHeader = (
+            /^#+\s+.{2,}$/.test(line) ||
+            (line.endsWith(':') && line.length <= 80 && !line.startsWith('-')) ||
+            /^\d+[\.\)]\s*.{4,}$/.test(line)
+        );
+        const colonMatch = line.match(/^(?:\d+[\.\)]\s*|#+\s*|[-*]\s*)?(.{2,72}?)[：:]\s*(.*)$/);
+
+        if (isHeader || (colonMatch && line.length <= 100)) {
+            if (current) sections.push(current);
+            const rawTitle = colonMatch ? colonMatch[1] : line;
+            const title = cleanAiText(rawTitle
+                .replace(/^\d+[\.\)]\s*/, '')
+                .replace(/[：:]$/, ''));
+            const rest = colonMatch ? cleanAiText(colonMatch[2]) : '';
+            current = { title, lines: rest ? [rest] : [] };
+        } else {
+            if (!current) current = { title: 'Giải thích', lines: [] };
+            current.lines.push(cleanAiText(line));
+        }
+    }
+    if (current) sections.push(current);
+
+    const colors = [
+        { border:'#bae6fd', hbg:'#e0f2fe', htxt:'#0c4a6e' },
+        { border:'#a5f3fc', hbg:'#cffafe', htxt:'#164e63' },
+        { border:'#bfdbfe', hbg:'#dbeafe', htxt:'#1e3a8a' },
+        { border:'#c7d2fe', hbg:'#e0e7ff', htxt:'#312e81' },
+    ];
+
+    if (sections.length <= 1) {
+        const c = colors[0];
+        const bodyHtml = (sections[0]?.lines || []).map(l => {
+            if (/^[-–•]\s/.test(l))
+                return `<div class="ai-bullet"><span class="ai-bullet-arrow">›</span><span>${escapeAiHtml(l.replace(/^[-–•]\s/, ''))}</span></div>`;
+            return `<p style="margin:0 0 6px">${escapeAiHtml(l)}</p>`;
+        }).join('');
+        return `<div class="ai-section">
+            <div class="ai-section-header">
+                <span class="ai-section-icon">${aiSectionIcon(sections[0]?.title)}</span>
+                <span class="ai-section-title">${escapeAiHtml(sections[0]?.title || 'AI Giải thích')}</span>
+            </div>
+            <div class="ai-section-body">${bodyHtml}</div>
+        </div>`;
+    }
+
+    return sections.map((section, si) => {
+        const c = colors[si % colors.length];
+        const bodyHtml = section.lines.map(l => {
+            if (/^[-–•]\s/.test(l))
+                return `<div class="ai-bullet"><span class="ai-bullet-arrow">›</span><span>${escapeAiHtml(l.replace(/^[-–•]\s/, ''))}</span></div>`;
+            return `<p style="margin:0 0 6px">${escapeAiHtml(l)}</p>`;
+        }).join('');
+        return `<div class="ai-section" style="border-color:${c.border}">
+            <div class="ai-section-header" style="background:${c.hbg}">
+                <span class="ai-section-icon">${aiSectionIcon(section.title)}</span>
+                <span class="ai-section-title" style="color:${c.htxt}">${escapeAiHtml(section.title)}</span>
+            </div>
+            <div class="ai-section-body">${bodyHtml || '<em style="color:#9ca3af">Không có nội dung.</em>'}</div>
+        </div>`;
+    }).join('');
+}
+
+function closeQuizAiModal() {
+    const modal = document.getElementById('quiz-ai-modal');
+    if (modal) { modal.style.opacity = '0'; setTimeout(() => { modal.style.display = 'none'; modal.style.opacity = ''; }, 200); }
+}
+
+function handleAiModalBackdrop(e) {
+    if (e.target === document.getElementById('quiz-ai-modal')) closeQuizAiModal();
+}
+
+async function explainLessonGrammar(index, btn) {
+    const g = currentGrammarItems[index];
+    if (!g) return;
+
+    const details = g.GrammarDetails || [];
+    const grammarText = [
+        g.Title || '',
+        g.Explanation || '',
+        ...details.map(d => [d.Structure, d.Meaning].filter(Boolean).join(': '))
+    ].filter(Boolean).join('\n');
+    const exampleText = details
+        .map(d => [d.ExampleSentence, d.ExampleMeaning].filter(Boolean).join(' -> '))
+        .filter(Boolean)
+        .join('\n');
+
+    const oldHtml = btn?.innerHTML;
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = 'Äang há»i AI...';
+    }
+
+    const modal = document.getElementById('quiz-ai-modal');
+    const content = document.getElementById('quiz-ai-content');
+    if (modal) modal.style.display = 'flex';
+    if (content) content.innerHTML = renderAiLoading('AI đang giải thích...');
+
+    try {
+        const data = await apiFetch('/api/ai/grammar-explain', {
+            method: 'POST',
+            body: JSON.stringify({
+                Grammar: grammarText,
+                Example: exampleText
+            })
+        });
+        if (content) content.innerHTML = renderAiAnswer(data?.Result || data?.result || 'AI chÆ°a tráº£ vá» ná»™i dung.');
+    } catch (e) {
+        if (content) content.innerHTML = renderAiAnswer('KhÃ´ng gá»i Ä‘Æ°á»£c AI: ' + (e.message || 'unknown error'));
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = oldHtml || '<svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>AI giải thích';
+        }
+    }
+}
+
+async function explainLessonQuizQuestion(index, btn) {
+    const q = quizQuestions[index] || quizQuestions[currentQIndex];
+    if (!q) return;
+
+    const oldHtml = btn?.innerHTML;
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = 'Đang hỏi AI...';
+    }
+
+    const modal = document.getElementById('quiz-ai-modal');
+    const content = document.getElementById('quiz-ai-content');
+    if (modal) modal.style.display = 'flex';
+    if (content) content.innerHTML = renderAiLoading('Đang hỏi AI...');
+
+    try {
+        const data = await apiFetch('/api/ai/exercise-help', {
+            method: 'POST',
+            body: JSON.stringify({
+                Mode: 'lesson-quiz',
+                Question: q.Content || '',
+                Options: getLessonQuizOptionsText(q),
+                UserAnswer: quizAnswers[q.Id] || '',
+                CorrectAnswer: getLessonQuizCorrectAnswer(q),
+                Context: 'Day la bai tap trong lesson, duoc phep giai thich dap an dung truoc khi nop bai de hoc vien hoc ngay.'
+            })
+        });
+        if (content) content.innerHTML = renderAiAnswer(data?.Result || data?.result || 'AI chưa trả về nội dung.');
+    } catch (e) {
+        if (content) content.innerHTML = renderAiAnswer('Không gọi được AI: ' + (e.message || 'unknown error'));
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = oldHtml || 'AI giải thích';
+        }
+    }
+}
+
+function selectAnswer(qId, opt, btn) {
+    document.querySelectorAll(`[data-qid="${qId}"]`).forEach(b => b.classList.remove('selected', 'correct', 'wrong'));
+    btn.classList.add('selected');
+    quizAnswers[qId] = opt;
+    delete quizChecked[qId];
+    document.querySelector('.quiz-feedback')?.remove();
+}
+
+function onFillChange(qId, val) {
+    quizAnswers[qId] = val.trim();
+    delete quizChecked[qId];
+    const input = document.getElementById('fill-' + qId);
+    input?.classList.remove('correct', 'wrong');
+    document.querySelector('.quiz-feedback')?.remove();
+}
+
+function prevQuestion() {
+    if (currentQIndex > 0) {
+        currentQIndex--;
+        renderQuizQuestion(document.getElementById('quiz-content'));
+    }
+}
+
+function nextQuestion() {
+    if (currentQIndex < quizQuestions.length - 1) {
+        currentQIndex++;
+        renderQuizQuestion(document.getElementById('quiz-content'));
+    }
+}
+
+async function submitQuiz() {
+    if (quizSubmitted) return;
+    const answered = Object.keys(quizAnswers).length;
+    const tot = quizQuestions.length;
+    if (answered < tot) {
+        const ok = await showConfirm('Nộp bài khi chưa hoàn thành?', `Bạn mới trả lời ${answered}/${tot} câu. Bạn vẫn muốn nộp bài?`, 'warning');
+        if (!ok) return;
+    }
+
+    const btn = document.getElementById('btn-submit');
+    if (btn) { btn.innerHTML = '<div style="display:inline-flex;align-items:center;gap:8px"><div style="width:16px;height:16px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spinA .7s linear infinite"></div>Đang chấm...</div>'; btn.disabled = true; }
+
+    const answers = quizQuestions.map(q => ({
+        QuestionId: q.Id,
+        Answer: String(quizAnswers[q.Id] || '').trim()
+    }));
+
+    try {
+        const data = await apiFetch('/api/questions/submit-by-ids', {
+            method: 'POST',
+            body: JSON.stringify(answers)
+        });
+
+        if (data?.Result) {
+            quizSubmitted = true;
+            showQuizResult(data.Result);
+        } else {
+            await showAlert('Lỗi nộp bài', data?.Message || 'Không xác định', 'error');
+            if (btn) { btn.innerHTML = '<svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display:inline;margin-right:8px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>Nộp bài'; btn.disabled = false; }
+        }
+    } catch(e) {
+        await showAlert('Lỗi kết nối', e.message, 'error');
+        if (btn) { btn.innerHTML = '<svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display:inline;margin-right:8px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>Nộp bài'; btn.disabled = false; }
+    }
+}
+
+function showQuizResult(r) {
+    const pct    = Math.round((r.CorrectCount / r.TotalQuestions) * 100);
+    const passed = r.Score >= 5;
+    const el     = document.getElementById('quiz-content');
+
+    const scoreColor = passed ? '#22c55e' : '#f97316';
+    const circ = 2 * Math.PI * 36;
+    const offset = circ - (pct / 100) * circ;
+    el.innerHTML = `
+        <div class="result-card">
+            <!-- Score ring -->
+            <div style="position:relative;width:100px;height:100px;margin:0 auto 20px">
+                <svg viewBox="0 0 100 100" style="width:100px;height:100px;transform:rotate(-90deg)">
+                    <circle cx="50" cy="50" r="36" fill="none" stroke="#f1f5f9" stroke-width="9"/>
+                    <circle cx="50" cy="50" r="36" fill="none" stroke="${scoreColor}" stroke-width="9"
+                            stroke-linecap="round"
+                            stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
+                            style="transition:stroke-dashoffset 1s ease"/>
+                </svg>
+                <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                    <span style="font-size:22px;font-weight:900;color:${scoreColor}">${pct}%</span>
+                </div>
+            </div>
+            <div class="text-3xl font-black mb-1" style="color:${scoreColor}">${r.Score.toFixed(1)}/10</div>
+            <div class="text-gray-500 mb-2 text-sm">${r.CorrectCount}/${r.TotalQuestions} câu đúng</div>
+            <div class="text-sm font-semibold mb-6 ${passed?'text-green-600':'text-orange-500'}">
+                ${passed ? 'Tuyệt vời! Bạn đã vượt qua bài kiểm tra!' : 'Hãy ôn tập thêm và thử lại!'}
+            </div>
+
+            <!-- Details -->
+            <div class="text-left border border-gray-100 rounded-xl overflow-hidden mb-6">
+                ${(r.Details||[]).slice(0,10).map((d,i) => `
+                    <div class="flex items-center gap-3 px-4 py-3 ${i%2===0?'bg-gray-50':'bg-white'}">
+                        <span style="width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+                                     background:${d.IsCorrect?'#dcfce7':'#fee2e2'};border:1.5px solid ${d.IsCorrect?'#86efac':'#fca5a5'}">
+                            <svg width="11" height="11" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:${d.IsCorrect?'#16a34a':'#dc2626'}">
+                                ${d.IsCorrect
+                                    ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>'
+                                    : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/>'}
+                            </svg>
+                        </span>
+                        <span class="text-sm text-gray-600 flex-1">
+                            ${d.IsCorrect
+                                ? `Câu ${i+1}: <span class="font-semibold text-green-600">Đúng</span>`
+                                : `Câu ${i+1}: <span class="font-semibold text-red-500">Sai</span> — Đáp án: <strong class="text-green-600">${d.CorrectAnswer}</strong>`}
+                        </span>
+                    </div>`).join('')}
+            </div>
+
+            <button onclick="retryQuiz()" class="quiz-submit-btn" style="display:flex;align-items:center;justify-content:center;gap:10px">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                Thử lại
+            </button>
+        </div>`;
+}
+
+function retryQuiz() {
+    quizAnswers   = {};
+    quizChecked   = {};
+    quizSubmitted = false;
+    currentQIndex = 0;
+    const part    = allParts.find(p => p.Id === activePartId);
+    if (part) loadExercise(part);
+}
+
+// =============================================================
+// HELPERS
+// =============================================================
+function loadingHtml() {
+    return `<div class="flex flex-col items-center py-16 gap-3"><div class="css-spinner"></div><p class="text-gray-400 text-sm">Đang tải...</p></div>`;
+}
+
+function emptyState(icon, title, sub) {
+    return `<div class="text-center py-20">
+        <div class="w-16 h-16 bg-gray-50 border border-gray-200 rounded-3xl flex items-center justify-center text-3xl mx-auto mb-4">${icon}</div>
+        <h3 class="text-lg font-bold text-gray-700 mb-1">${title}</h3>
+        ${sub ? `<p class="text-gray-400 text-sm">${sub}</p>` : ''}
+    </div>`;
+}
+
+function speakWord(kana) {
+    if ('speechSynthesis' in window) {
+        const utt = new SpeechSynthesisUtterance(kana);
+        utt.lang = 'ja-JP'; utt.rate = 0.8;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utt);
+    }
+}
+</script>
+}
